@@ -144,15 +144,15 @@ internal sealed class VulkanDriverStore
         try
         {
             var archive = Path.Combine(staging, "package.zip");
-            using (var output = File.Create(archive))
+            await using (var output = File.Create(archive, bufferSize: 4096, options: FileOptions.Asynchronous))
                 await CopyBoundedAsync(source, output, MaxPackageBytes).ConfigureAwait(false);
 
-            using (var input = File.OpenRead(archive))
+            await using (var input = new FileStream(archive, FileMode.Open, FileAccess.Read, FileShare.Read,
+                bufferSize: 4096, useAsync: true))
             {
                 if (digest?.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) == true)
                 {
-                    using var sha256 = SHA256.Create();
-                    var hash = await sha256.ComputeHashAsync(input).ConfigureAwait(false);
+                    var hash = await SHA256.HashDataAsync(input).ConfigureAwait(false);
                     if (!Convert.ToHexString(hash).Equals(digest[7..], StringComparison.OrdinalIgnoreCase))
                         throw new InvalidDataException("The downloaded ZIP did not match its SHA-256 checksum.");
                     input.Position = 0;
@@ -192,7 +192,8 @@ internal sealed class VulkanDriverStore
 
     private static async Task ExtractAsync(Stream source, string directory)
     {
-        using var zip = new ZipArchive(source, ZipArchiveMode.Read, leaveOpen: true);
+        await using var zip = await ZipArchive.CreateAsync(source, ZipArchiveMode.Read, leaveOpen: true,
+            entryNameEncoding: null, cancellationToken: CancellationToken.None).ConfigureAwait(false);
         if (zip.Entries.Count > MaxEntries)
             throw new InvalidDataException("The driver ZIP has too many entries.");
 
@@ -211,8 +212,9 @@ internal sealed class VulkanDriverStore
             if (entry.Length > limit)
                 throw new InvalidDataException("The driver metadata is too large.");
 
-            using var input = entry.Open();
-            using var output = new FileStream(Path.Combine(directory, entry.FullName), FileMode.CreateNew, FileAccess.Write);
+            await using var input = await entry.OpenAsync().ConfigureAwait(false);
+            await using var output = new FileStream(Path.Combine(directory, entry.FullName), FileMode.CreateNew,
+                FileAccess.Write, FileShare.Read, bufferSize: 4096, useAsync: true);
             if (await CopyBoundedAsync(input, output, limit).ConfigureAwait(false) != entry.Length)
                 throw new InvalidDataException("The driver ZIP contains an incomplete file.");
         }

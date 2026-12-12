@@ -288,7 +288,7 @@ namespace Knossos.NET
         }
 
         /// <summary>
-        /// Executes chmod directly in MacOSX and Linux, logging failures without showing a dialog.
+        /// Changes Unix file permissions, logging failures without showing a dialog.
         /// </summary>
         /// <param name="filePath"></param>
         /// <param name="permissions"></param>
@@ -301,9 +301,19 @@ namespace Knossos.NET
 
             try
             {
-                // Resolve chmod through PATH without depending on /bin/bash (e.g. on NixOS).
-                // TODO (.NET 10 migration): use File.GetUnixFileMode / File.SetUnixFileMode,
-                // preserving existing mode bits for +x and supporting recursive changes.
+                if (!recursive && permissions == "+x" && (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS()))
+                {
+                    const UnixFileMode execute = UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute;
+                    var mode = File.GetUnixFileMode(filePath);
+                    UnixFileMode mask = 0;
+                    if ((mode & execute) == execute || (OperatingSystem.IsLinux() && TryReadLinuxUmask(out mask)))
+                    {
+                        File.SetUnixFileMode(filePath, mode | (execute & ~mask));
+                        return true;
+                    }
+                }
+
+                // Let chmod handle recursion, other modes and cases where the umask is unavailable.
                 using (var proc = new Process())
                 {
                     proc.StartInfo.FileName = "chmod";
@@ -333,6 +343,26 @@ namespace Knossos.NET
             {
                 Log.Add(Log.LogSeverity.Error, "KnUtils.Chmod()",
                     $"Failed to set permissions '{permissions}' on '{filePath}' (recursive: {recursive}): {ex}");
+                return false;
+            }
+        }
+
+        private static bool TryReadLinuxUmask(out UnixFileMode mask)
+        {
+            mask = 0;
+            try
+            {
+                // Reading the procfs field leaves the process-wide mask unchanged.
+                const string prefix = "Umask:";
+                var line = File.ReadLines("/proc/self/status").FirstOrDefault(line => line.StartsWith(prefix, StringComparison.Ordinal));
+                if (line == null)
+                    return false;
+
+                mask = (UnixFileMode)Convert.ToInt32(line[prefix.Length..].Trim(), 8);
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException or ArgumentException or OverflowException)
+            {
                 return false;
             }
         }
@@ -600,19 +630,20 @@ namespace Knossos.NET
         {
             try
             {
-                using (FileStream? file = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read))
-                {
-                    using (SHA256 checksum = SHA256.Create())
-                    {
-                        return BitConverter.ToString(await checksum.ComputeHashAsync(file)).Replace("-", String.Empty).ToLower();
-                    }
-                }
+                return Convert.ToHexStringLower(await ComputeFileSha256Async(fullPath, CancellationToken.None));
             }
             catch (Exception ex)
             {
                 Log.Add(Log.LogSeverity.Error, "KnUtils.GetFileHash()", ex);
             }
             return null;
+        }
+
+        internal static async Task<byte[]> ComputeFileSha256Async(string path, CancellationToken token)
+        {
+            using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
+                bufferSize: 4096, options: FileOptions.Asynchronous | FileOptions.SequentialScan);
+            return await SHA256.HashDataAsync(input, token).ConfigureAwait(false);
         }
 
         /// <summary>

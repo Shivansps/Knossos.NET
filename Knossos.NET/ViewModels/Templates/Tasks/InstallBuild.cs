@@ -13,7 +13,6 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -398,35 +397,27 @@ namespace Knossos.NET.ViewModels.Templates.Tasks
                             //Checksum
                             if (file.checksum != null && file.checksum.Count() > 0)
                             {
-                                if (file.checksum[0].ToLower() == "sha256")
+                                if (file.checksum[0].Equals("sha256", StringComparison.OrdinalIgnoreCase))
                                 {
-                                    using (FileStream? filehash = new FileStream(fileFullPath, FileMode.Open, FileAccess.Read))
+                                    var hashValue = Convert.ToHexString(await KnUtils.ComputeFileSha256Async(fileFullPath, token));
+                                    if (!hashValue.Equals(file.checksum[1], StringComparison.OrdinalIgnoreCase))
                                     {
-                                        using (SHA256 checksum = SHA256.Create())
+                                        //Nightlies Errata #1
+                                        //All Nightlies older than 20230805 got their checksum changed when they got moved and data is not updated in the DB
+                                        if (build.id == "FSO" && build.stability == FsoStability.Nightly && build.date != null && string.Compare("2023-08-05", build.date) >= 0)
                                         {
-                                            filehash.Position = 0;
-                                            var hashValue = BitConverter.ToString(await checksum.ComputeHashAsync(filehash)).Replace("-", String.Empty);
-                                            filehash.Close();
-                                            if (hashValue.ToLower() != file.checksum[1].ToLower())
-                                            {
-                                                //Nightlies Errata #1
-                                                //All Nightlies older than 20230805 got their checksum changed when they got moved and data is not updated in the DB
-                                                if (build.id == "FSO" && build.stability == FsoStability.Nightly && build.date != null && string.Compare("2023-08-05", build.date) >= 0)
-                                                {
-                                                    fileTask.Info += " Nightlies Errata #1";
-                                                    Log.Add(Log.LogSeverity.Warning, "TaskItemViewModel.InstallBuild()", "The downloaded file hash was incorrect, expected: " + file.checksum[1] + " Calculated Hash: " + hashValue + " (Nightly Errata #1)");
-                                                }
-                                                else
-                                                {
-                                                    fileTask.Info += " Checksum Mismatch!";
-                                                    throw new Exception("The downloaded file hash was incorrect, expected: " + file.checksum[1] + " Calculated Hash: " + hashValue);
-                                                }
-                                            }
-                                            else
-                                            {
-                                                fileTask.Info += " Checksum OK!";
-                                            }
+                                            fileTask.Info += " Nightlies Errata #1";
+                                            Log.Add(Log.LogSeverity.Warning, "TaskItemViewModel.InstallBuild()", "The downloaded file hash was incorrect, expected: " + file.checksum[1] + " Calculated Hash: " + hashValue + " (Nightly Errata #1)");
                                         }
+                                        else
+                                        {
+                                            fileTask.Info += " Checksum Mismatch!";
+                                            throw new Exception("The downloaded file hash was incorrect, expected: " + file.checksum[1] + " Calculated Hash: " + hashValue);
+                                        }
+                                    }
+                                    else
+                                    {
+                                        fileTask.Info += " Checksum OK!";
                                     }
                                 }
                                 else

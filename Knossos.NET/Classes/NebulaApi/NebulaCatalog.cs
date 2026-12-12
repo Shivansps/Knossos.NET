@@ -1,6 +1,7 @@
 using Knossos.NET.Classes.ModEditor;
 using Knossos.NET.Classes.Mods;
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -34,6 +35,7 @@ namespace Knossos.NET.Classes.NebulaApi
 
         private readonly Dictionary<string, Identity> identities;
         private readonly Release[] releases;
+        private readonly FrozenDictionary<string, Release[]> releasesById;
         private readonly Release[] dlcs;
         internal IReadOnlyList<Mirror> Mirrors { get; }
 
@@ -56,6 +58,9 @@ namespace Knossos.NET.Classes.NebulaApi
             var releaseCount = mods.GetArrayLength() + engines.GetArrayLength() + dlcReleases.GetArrayLength();
             if (releaseCount > 0 && releases.Length + dlcs.Length == 0)
                 throw new JsonException("The Nebula V2 catalog contains releases but none are valid.");
+
+            releasesById = releases.GroupBy(release => release.id, StringComparer.Ordinal)
+                .ToFrozenDictionary(group => group.Key, group => group.ToArray(), StringComparer.Ordinal);
 
             var mirrors = new Dictionary<string, Mirror>(StringComparer.Ordinal);
             if (document.TryGetProperty("mirrors", out var mirrorRows) && mirrorRows.ValueKind == JsonValueKind.Array)
@@ -90,9 +95,12 @@ namespace Knossos.NET.Classes.NebulaApi
             catch (JsonException) { return null; }
         }
 
-        internal List<Mod> GetReleases(string? id = null) =>
-            releases.Where(release => (id == null || release.id == id)
-                && !DeveloperDlc.IsLegacyCatalogEntry(release.id, identities[release.id].parent)).Select(CreateMod).ToList();
+        internal List<Mod> GetReleases(string? id = null)
+        {
+            var matches = id == null ? releases : releasesById.GetValueOrDefault(id, Array.Empty<Release>());
+            return matches.Where(release => !DeveloperDlc.IsLegacyCatalogEntry(release.id, identities[release.id].parent))
+                .Select(CreateMod).ToList();
+        }
 
         internal List<Mod> GetDlcs() => dlcs.Select(CreateMod).ToList();
 

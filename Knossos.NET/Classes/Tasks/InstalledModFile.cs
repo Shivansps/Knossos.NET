@@ -80,13 +80,10 @@ namespace Knossos.NET.Classes.Tasks
 
         internal static async Task<string> GetHashAsync(string actual, string expected, CancellationToken token)
         {
-            using var sha = SHA256.Create();
             if (actual == expected)
-            {
-                using var input = File.OpenRead(actual);
-                return Convert.ToHexString(await sha.ComputeHashAsync(input, token));
-            }
+                return Convert.ToHexString(await KnUtils.ComputeFileSha256Async(actual, token));
 
+            using var sha = SHA256.Create();
             using var hash = new CryptoStream(Stream.Null, sha, CryptoStreamMode.Write);
             if (expected.EndsWith(".vp", StringComparison.OrdinalIgnoreCase))
             {

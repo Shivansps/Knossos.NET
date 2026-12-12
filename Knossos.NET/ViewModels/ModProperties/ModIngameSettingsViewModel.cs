@@ -239,10 +239,7 @@ public partial class IngameSetting : ObservableObject
 
         var shown = original;
         if (CanEdit && pending.TryGetValue(option.Key, out var draft))
-        {
-            using var document = JsonDocument.Parse(draft);
-            shown = document.RootElement.Clone();
-        }
+            shown = JsonElement.Parse(draft);
 
         if (IsSelection)
         {

@@ -9,7 +9,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Threading.Tasks;
 using System.Threading;
 using VP.NET;
@@ -480,23 +479,13 @@ namespace Knossos.NET.ViewModels.Templates.Tasks
                                 //Checksum
                                 if (file.checksum != null && file.checksum.Count() > 0)
                                 {
-                                    if (file.checksum[0].ToLower() == "sha256")
+                                    if (file.checksum[0].Equals("sha256", StringComparison.OrdinalIgnoreCase))
                                     {
-                                        using (FileStream? filehash = new FileStream(fileFullPath, FileMode.Open, FileAccess.Read))
-                                        {
-                                            using (SHA256 checksum = SHA256.Create())
-                                            {
-                                                filehash.Position = 0;
-                                                var hashValue = BitConverter.ToString(await checksum.ComputeHashAsync(filehash)).Replace("-", String.Empty);
-                                                filehash.Close();
-                                                if (hashValue.ToLower() != file.checksum[1].ToLower())
-                                                {
-                                                    throw new Exception("The downloaded file hash was incorrect, expected: " + file.checksum[1] + " Calculated Hash: " + hashValue);
-                                                }
-                                            }
-                                            fileTask.Info = " Checksum OK!";
-                                            await Dispatcher.UIThread.InvokeAsync(() => TaskList.Remove(fileTask));
-                                        }
+                                        var hashValue = Convert.ToHexString(await KnUtils.ComputeFileSha256Async(fileFullPath, token));
+                                        if (!hashValue.Equals(file.checksum[1], StringComparison.OrdinalIgnoreCase))
+                                            throw new Exception("The downloaded file hash was incorrect, expected: " + file.checksum[1] + " Calculated Hash: " + hashValue);
+                                        fileTask.Info = " Checksum OK!";
+                                        await Dispatcher.UIThread.InvokeAsync(() => TaskList.Remove(fileTask));
                                     }
                                     else
                                     {

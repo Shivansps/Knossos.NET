@@ -24,8 +24,8 @@ static partial class Program
             Pump(task);
             return task.GetType().GetProperty("Result")!.GetValue(task)!;
         }
-        List<Mod> Releases(object snapshot) =>
-            (List<Mod>)catalogType.GetMethod("GetReleases", instanceInternals)!.Invoke(snapshot, new object?[] { null })!;
+        List<Mod> Releases(object snapshot, string? id = null) =>
+            (List<Mod>)catalogType.GetMethod("GetReleases", instanceInternals)!.Invoke(snapshot, new object?[] { id })!;
         List<Mod> Dlcs(object snapshot) =>
             (List<Mod>)catalogType.GetMethod("GetDlcs", instanceInternals)!.Invoke(snapshot, null)!;
 
@@ -68,8 +68,12 @@ static partial class Program
             && mods.Count(mod => mod.id == "Target") == 2 && mods.All(mod => mod.type != ModType.dlc)
             && dlcs.Count == 2 && dlcs.All(dlc => dlc.tags == "missions, weapons"),
             "V2 joins shared metadata by ID and keeps DLC releases in their own inventory");
+        Check(Releases(catalog, "Target").Select(mod => mod.version).SequenceEqual(new[] { "4.10.0", "4.9.0" })
+            && Releases(catalog, "target").Count == 0
+            && Releases(catalog, "SampleDlc").Count == 0,
+            "the release index preserves catalog order and exact ID matching");
         newest.tags = "a local change";
-        Check(Releases(catalog).First(mod => mod.id == newest.id).tags == "Campaign, voice acting, campaign, multiplayer",
+        Check(Releases(catalog, newest.id)[0].tags == "Campaign, voice acting, campaign, multiplayer",
             "editing a client model cannot mutate the catalog");
         var engines = mods.Where(mod => mod.type == ModType.engine).ToArray();
         var compatible = typeof(Nebula).GetMethod("IsCatalogBuildCompatible", staticInternals)!;
