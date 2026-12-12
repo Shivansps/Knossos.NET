@@ -45,6 +45,9 @@ namespace Knossos.NET.Views
             }
         }
 
+        internal static bool IsTopmost(Control dialog, Layer layer) =>
+            GetHost(layer)?.Children.LastOrDefault() is Border wrapper && wrapper.Child == dialog;
+
         private static Panel? GetHost(Layer layer)
         {
             var name = layer == Layer.MessageBox ? "MessageBoxOverlay" : "WindowOverlay";

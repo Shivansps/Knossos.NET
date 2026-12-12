@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia;
 using Avalonia.Layout;
@@ -140,22 +141,63 @@ namespace Knossos.NET.Views
                 ? () => DialogHost.Hide(view)
                 : () => window!.Close();
 
-            view.KeyDown += (_, e) =>
+            var cancelled = (MessageBoxResult.Cancel, (string?)null);
+            bool dismissing = false;
+
+            void Dismiss(MessageBoxResult result)
             {
-                if (e.Key != Key.Escape) return;
-                if (tcs.TrySetResult((MessageBoxResult.Cancel, null))) dismiss();
+                if (dismissing) return;
+                dismissing = true;
+                try
+                {
+                    // Closed and DetachedFromVisualTree can run synchronously during dismissal.
+                    var library = result == MessageBoxResult.Cancel ? null : view._librarySelector.SelectedItem as string;
+                    dismiss();
+                    tcs.TrySetResult((result, library));
+                }
+                catch (Exception ex)
+                {
+                    tcs.TrySetResult(cancelled);
+                    Log.Add(Log.LogSeverity.Error, "MessageBox.Dismiss", ex);
+                }
+                finally
+                {
+                    dismissing = false;
+                }
+            }
+
+            void CancelIfClosed()
+            {
+                if (!dismissing)
+                    tcs.TrySetResult(cancelled);
+            }
+
+            void OnEscape(object? sender, KeyEventArgs e)
+            {
+                if (e.Key != Key.Escape || view._librarySelector.IsDropDownOpen ||
+                    (overlay && !DialogHost.IsTopmost(view, DialogHost.Layer.MessageBox))) return;
                 e.Handled = true;
+                Dismiss(MessageBoxResult.Cancel);
+            }
+
+            TopLevel? keyboardHost = null;
+            view.AttachedToVisualTree += (_, _) =>
+            {
+                keyboardHost = TopLevel.GetTopLevel(view);
+                keyboardHost?.AddHandler(KeyDownEvent, OnEscape, RoutingStrategies.Tunnel);
+            };
+            view.DetachedFromVisualTree += (_, _) =>
+            {
+                keyboardHost?.RemoveHandler(KeyDownEvent, OnEscape);
+                keyboardHost = null;
+                if (overlay) CancelIfClosed();
             };
 
             void AddButton(string caption, MessageBoxResult r, bool isDefault = false, string? classes = null, double? width = null)
             {
                 var b = new Button { Content = caption, MinWidth = width ?? 100, Margin = new Thickness(4) };
                 if (!string.IsNullOrEmpty(classes)) b.Classes.Add(classes!);
-                b.Click += (_, __) =>
-                {
-                    tcs.TrySetResult((r, view._librarySelector.SelectedItem as string));
-                    dismiss();
-                };
+                b.Click += (_, _) => Dismiss(r);
                 view._buttonsHostPanel.Children.Add(b);
                 if (isDefault) view.AttachedToVisualTree += (_, __) => b.Focus();
             }
@@ -165,13 +207,13 @@ namespace Knossos.NET.Views
             if (overlay)
             {
                 if (DialogHost.Show(view, DialogHost.Layer.MessageBox,
-                    onDismiss: () => { if (tcs.TrySetResult((MessageBoxResult.Cancel, null))) DialogHost.Hide(view); }) == null)
-                    tcs.TrySetResult((MessageBoxResult.Cancel, null));
+                    onDismiss: () => Dismiss(MessageBoxResult.Cancel)) == null)
+                    tcs.TrySetResult(cancelled);
             }
             else
             {
                 view.UseWindowChrome();
-                window!.Closed += (_, __) => tcs.TrySetResult((MessageBoxResult.Cancel, null));
+                window!.Closed += (_, _) => CancelIfClosed();
 
                 if (parent != null && parent.IsVisible)
                     window.ShowDialog(parent);
