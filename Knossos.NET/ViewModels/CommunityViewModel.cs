@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Community;
 using Knossos.NET.Views;
 using System.Collections.ObjectModel;
 using System.Text.Json;

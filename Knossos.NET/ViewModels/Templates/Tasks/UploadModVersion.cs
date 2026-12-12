@@ -1,5 +1,6 @@
 ﻿using Avalonia.Threading;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.Tasks;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -8,7 +9,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Threading;
 
-namespace Knossos.NET.ViewModels
+namespace Knossos.NET.ViewModels.Templates.Tasks
 {
     public partial class TaskItemViewModel : ViewModelBase
     {
@@ -46,7 +47,7 @@ namespace Knossos.NET.ViewModels
                     Info = "";
                     // Capture existing local manifests before Advanced upload substitutes packages.
                     var localArchives = advData?.Any(package => !package.Upload) == true
-                        ? Classes.UploadArchiveSizes.FindLocalArchives(mod) : null;
+                        ? UploadArchiveSizes.FindLocalArchives(mod) : null;
                     //If we are doing only meta skip to the end
                     if (!metaOnly)
                     {
@@ -194,7 +195,7 @@ namespace Knossos.NET.ViewModels
                     if (cancellationTokenSource.IsCancellationRequested)
                         throw new TaskCanceledException();
 
-                    await Classes.UploadArchiveSizes.FillMissingAsync(mod, cancellationTokenSource.Token, localArchives);
+                    await UploadArchiveSizes.FillMissingAsync(mod, cancellationTokenSource.Token, localArchives);
 
                     //Meta Stage
                     Info = "Upload Images";

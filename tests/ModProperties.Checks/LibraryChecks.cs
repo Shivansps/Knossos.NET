@@ -1,5 +1,10 @@
-using Knossos.NET.Models;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.Settings;
 using Knossos.NET.ViewModels;
+using Knossos.NET.Views;
 using System.Reflection;
 
 static partial class Program
@@ -23,6 +28,9 @@ static partial class Program
             File.WriteAllText(Path.Combine(mod.fullPath, "payload.txt"), library);
             return mod;
         }
+
+        var moveHost = new Window();
+        moveHost.Show();
 
         try
         {
@@ -67,18 +75,37 @@ static partial class Program
                 "the selected library overrides the default and receives the installed version");
 
             var installed = Knossos.NET.Knossos.GetInstalledMod(id, otherVersion.version)!;
-            using var properties = new ModPropertiesViewModel(installed);
-            properties.MoveCommand.Execute(null);
-            Check(properties.IsMoveModal && properties.SelectedMoveLibrary == first,
-                "move dialog defaults to a different library");
-            Pump(properties.ConfirmMoveCommand.ExecuteAsync(null));
+            using var properties = CreateMoveProperties(moveHost, installed);
+            var move = properties.MoveCommand.ExecuteAsync(null);
+            ActivateMoveChoice(moveHost, "Move this version");
+            Pump();
+            var singleDestination = GetMoveDialog(moveHost);
+            Check(singleDestination.Text.Contains("this version") &&
+                singleDestination.FindControl<ComboBox>("LibrarySelector")?.SelectedItem as string == first,
+                "the selected-version prompt defaults to a different library");
+            ActivateMoveChoice(moveHost, "Cancel");
+            Pump(move);
+            Check(Knossos.NET.Knossos.GetLibraryForPath(installed.fullPath) == second,
+                "cancelling the destination leaves the installed version in place");
+
+            move = properties.MoveCommand.ExecuteAsync(null);
+            ActivateMoveChoice(moveHost, "Move all versions");
+            Pump();
+            Check(GetMoveDialog(moveHost).Text.Contains("all installed versions"),
+                "the shared dialog offers to move all installed versions");
+            ActivateMoveChoice(moveHost, "Move");
+            Pump(move);
+            Check(Path.TrimEndingDirectorySeparator(current.fullPath) == original.fullPath &&
+                Path.TrimEndingDirectorySeparator(Knossos.NET.Knossos.GetInstalledMod(id, release.version)!.fullPath)
+                    .StartsWith(first, StringComparison.OrdinalIgnoreCase),
+                "moving all versions leaves those already in the destination in place");
             var movedFolder = Path.Combine(first, id, id + "-" + installed.version);
             Check(Path.TrimEndingDirectorySeparator(installed.fullPath) == movedFolder &&
                 File.ReadAllText(Path.Combine(movedFolder, "payload.txt")) == second &&
                 !Directory.Exists(otherVersion.fullPath),
                 "the queued move retains the payload and updates the installed version's path");
 
-            RetailMoveChecks(first, second, scan);
+            RetailMoveChecks(first, second, scan, moveHost);
             BuildLibraryChecks(output, first, second);
             BootstrapLaunchChecks(output);
             BootstrapManifestChecks(first, second);
@@ -90,11 +117,27 @@ static partial class Program
         }
         finally
         {
+            moveHost.Close();
             Knossos.NET.Knossos.globalSettings = previousSettings;
         }
     }
 
-    static void RetailMoveChecks(string first, string second, MethodInfo scan)
+    static ModPropertiesViewModel CreateMoveProperties(Window host, Mod mod)
+    {
+        var view = new ModPropertiesView();
+        host.Content = view;
+        return new ModPropertiesViewModel(mod, view);
+    }
+
+    static MessageBox GetMoveDialog(Window host) => (MessageBox)host.OwnedWindows.OfType<Window>().Single().Content!;
+
+    static void ActivateMoveChoice(Window host, string label)
+    {
+        var button = GetMoveDialog(host).GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, label));
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    }
+
+    static void RetailMoveChecks(string first, string second, MethodInfo scan, Window moveHost)
     {
         var retail = Make("FS2", "1.20.0");
         retail.parent = "FS2";
@@ -135,10 +178,11 @@ static partial class Program
 
         var conflictingPath = Path.Combine(destination, "data", "tables", "retail.tbl");
         File.WriteAllText(conflictingPath, "conflicting content");
-        using (var conflictingMove = new ModPropertiesViewModel(installed))
+        using (var conflictingMove = CreateMoveProperties(moveHost, installed))
         {
-            conflictingMove.MoveCommand.Execute(null);
-            Pump(conflictingMove.ConfirmMoveCommand.ExecuteAsync(null));
+            var move = conflictingMove.MoveCommand.ExecuteAsync(null);
+            ActivateMoveChoice(moveHost, "Move");
+            Pump(move);
             Check(conflictingMove.Versions.Status.Contains("already contains") &&
                 Path.TrimEndingDirectorySeparator(installed.fullPath) == first &&
                 File.Exists(Path.Combine(first, "mod.json")) && !File.Exists(Path.Combine(destination, "mod.json")) &&
@@ -148,11 +192,12 @@ static partial class Program
         }
         File.Delete(conflictingPath);
 
-        using var properties = new ModPropertiesViewModel(installed);
-        properties.MoveCommand.Execute(null);
-        Check(properties.IsMoveModal && properties.SelectedMoveLibrary == second,
+        using var properties = CreateMoveProperties(moveHost, installed);
+        var retailMove = properties.MoveCommand.ExecuteAsync(null);
+        Check(GetMoveDialog(moveHost).FindControl<ComboBox>("LibrarySelector")?.SelectedItem as string == second,
             "legacy Retail FS2 can select the other library as its destination");
-        Pump(properties.ConfirmMoveCommand.ExecuteAsync(null));
+        ActivateMoveChoice(moveHost, "Move");
+        Pump(retailMove);
         Check(Path.TrimEndingDirectorySeparator(installed.fullPath) == destination,
             "the queued retail move updates the installed path: " + properties.Versions.Status);
         Check(File.Exists(Path.Combine(destination, "mod.json")) && !File.Exists(Path.Combine(first, "mod.json")) &&

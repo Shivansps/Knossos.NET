@@ -1,9 +1,11 @@
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.ModProperties;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.NebulaApi;
 using Knossos.NET.Views;
+using Knossos.NET.ViewModels.Templates.Mods;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -403,8 +405,6 @@ namespace Knossos.NET.ViewModels
             pendingCompressionScope?.TrySetResult(null);
             pendingCompressionScope = null;
             IsCompressionScopeModal = false;
-            IsMoveModal = false;
-            SelectedMoveLibrary = null;
             IsIngameSettingsSaveError = false;
             IsMediaModal = IsVideoModal = IsReportModal = IsConfirmationModal = false;
             PreviewPath = null;

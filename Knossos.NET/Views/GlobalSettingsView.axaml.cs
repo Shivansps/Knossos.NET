@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using Knossos.NET.Classes;
 using Knossos.NET.ViewModels;
 
 namespace Knossos.NET.Views

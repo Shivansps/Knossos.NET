@@ -1,5 +1,6 @@
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Fso;
+using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.Mods;
 using System.Reflection;
 using System.Text.Json;
 
@@ -75,7 +76,7 @@ static partial class Program
         };
 
         var assembly = typeof(FsoBuild).Assembly;
-        var launchType = assembly.GetType("Knossos.NET.Classes.FsoModLaunch")!;
+        var launchType = assembly.GetType("Knossos.NET.Classes.Fso.FsoModLaunch")!;
         var launch = launchType.GetMethod("Create")!.Invoke(null, new object[] { primary, new List<Mod> { dependency }, false })!;
         Check((bool)launchType.GetProperty("UsesMultipleLibraries")!.GetValue(launch)!,
             "the dependency and primary package roots span two libraries");
@@ -83,7 +84,7 @@ static partial class Program
         Check(legacyFlag == string.Join(",", Path.GetRelativePath(primary.fullPath, dependency.fullPath), "audio", "core"),
             "tracking root metadata preserves the original -mod ordering and paths");
 
-        var serialize = assembly.GetType("Knossos.NET.Classes.FsoBootstrap")!
+        var serialize = assembly.GetType("Knossos.NET.Classes.Fso.FsoBootstrap")!
             .GetMethod("SerializeManifest", BindingFlags.NonPublic | BindingFlags.Static)!;
         var getPath = serialize.DeclaringType!.GetMethod("GetBootstrapPath", BindingFlags.NonPublic | BindingFlags.Static)!;
         var firstManifest = (string)getPath.Invoke(null, new object[] { firstLibrary, firstLibrary })!;

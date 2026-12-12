@@ -4,7 +4,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Knossos.NET.Converters;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Settings;
 using System;
 using System.Collections.Generic;
 using System.Linq;

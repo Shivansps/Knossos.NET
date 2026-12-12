@@ -3,10 +3,10 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
-using Knossos.NET.Classes;
+using Knossos.NET.Classes.ModEditor;
 using System.Diagnostics;
 
-namespace Knossos.NET.ViewModels
+namespace Knossos.NET.ViewModels.Templates.Tasks
 {
     public partial class TaskItemViewModel : ViewModelBase
     {

@@ -1,7 +1,10 @@
 ﻿using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Fso;
+using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.ModEditor;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.NebulaApi;
 using Knossos.NET.Views;
 using System;
 using System.Collections.ObjectModel;
@@ -77,7 +80,7 @@ namespace Knossos.NET.ViewModels
         public DevModCreateNewViewModel(KnossosWindow dialog) 
         {
             this.dialog = dialog;
-            var tcs = Knossos.GetInstalledModList(null).Where(x=>x.type == Models.ModType.tc);
+            var tcs = Knossos.GetInstalledModList(null).Where(x=>x.type == ModType.tc);
 
             if(tcs != null && tcs.Any())
             {

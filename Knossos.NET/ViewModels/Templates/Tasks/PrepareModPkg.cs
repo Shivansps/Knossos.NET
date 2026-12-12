@@ -1,4 +1,5 @@
-﻿using Knossos.NET.Models;
+﻿using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.Mods;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,7 +10,7 @@ using Avalonia.Threading;
 using Knossos.NET.Views;
 using VP.NET;
 
-namespace Knossos.NET.ViewModels
+namespace Knossos.NET.ViewModels.Templates.Tasks
 {
     public partial class TaskItemViewModel : ViewModelBase
     {

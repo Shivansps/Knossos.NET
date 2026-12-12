@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Knossos.NET.ViewModels"
-             xmlns:models="using:Knossos.NET.Models"
+             xmlns:models="using:Knossos.NET.Classes.VulkanDrivers"
              x:Class="Knossos.NET.Views.VulkanDriverManagerView"
              x:DataType="vm:VulkanDriverManagerViewModel"
              Loaded="OnLoaded">

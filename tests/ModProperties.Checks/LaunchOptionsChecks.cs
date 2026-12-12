@@ -1,8 +1,11 @@
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.VisualTree;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Fso;
+using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.ModProperties;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.Settings;
 using Knossos.NET.ViewModels;
 using Knossos.NET.Views;
 using System.Runtime.InteropServices;

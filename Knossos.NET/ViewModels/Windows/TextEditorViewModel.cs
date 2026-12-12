@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Knossos.NET.Classes;
+using Knossos.NET.Classes.Helpers;
 using System;
 using System.IO;
 using System.Threading.Tasks;

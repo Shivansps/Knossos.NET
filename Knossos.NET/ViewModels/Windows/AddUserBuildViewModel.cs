@@ -2,8 +2,9 @@
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Fso;
+using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.Mods;
 using Knossos.NET.Views;
 using System;
 using System.Collections.Generic;
@@ -584,12 +585,12 @@ namespace Knossos.NET.ViewModels
         { 
             if(!X86 && !X64 && !AVX && !Arm32 && !Arm64 && !Riscv32 && !Riscv64)
             {
-                MessageBox.Show(MainWindow.instance, "You must select at least one cpu arch.", "Verify Fail", MessageBox.MessageBoxButtons.OK);
+                MessageBox.Notify(MainWindow.instance, "You must select at least one cpu arch.", "Verify Fail");
                 return false;
             }
             if(Release == string.Empty && DebugFile == string.Empty && Fred2 == string.Empty && Fred2Debug == string.Empty && QtFred == string.Empty && QtFredDebug == string.Empty)
             {
-                MessageBox.Show(MainWindow.instance, "You must select at least one executable", "Verify Fail", MessageBox.MessageBoxButtons.OK);
+                MessageBox.Notify(MainWindow.instance, "You must select at least one executable", "Verify Fail");
                 return false;
             }
             try
@@ -598,12 +599,12 @@ namespace Knossos.NET.ViewModels
             }
             catch 
             {
-                MessageBox.Show(MainWindow.instance, "Build version is not a valid semantic version string", "Verify Fail", MessageBox.MessageBoxButtons.OK);
+                MessageBox.Notify(MainWindow.instance, "Build version is not a valid semantic version string", "Verify Fail");
                 return false;
             }
             if(BuildName.Trim() == string.Empty)
             {
-                MessageBox.Show(MainWindow.instance, "Build name is empty", "Verify Fail", MessageBox.MessageBoxButtons.OK);
+                MessageBox.Notify(MainWindow.instance, "Build name is empty", "Verify Fail");
                 return false;
             }
             return true;

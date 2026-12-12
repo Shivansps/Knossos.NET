@@ -6,7 +6,7 @@
              x:Class="Knossos.NET.Views.MainView"
 			 xmlns:vm="using:Knossos.NET.ViewModels"
 			 x:DataType="vm:MainViewModel"
-			 xmlns:v="using:Knossos.NET.Views"
+			 xmlns:v="using:Knossos.NET.Views.Templates.Tasks"
 			 Background="{StaticResource BackgroundColorPrimary}"
 			 xmlns:cvt="clr-namespace:Knossos.NET.Converters;assembly=Knossos.NET">
 

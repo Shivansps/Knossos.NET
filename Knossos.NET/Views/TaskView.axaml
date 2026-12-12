@@ -4,7 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
              x:Class="Knossos.NET.Views.TaskView"
-			 xmlns:v="using:Knossos.NET.Views"
+			 xmlns:v="using:Knossos.NET.Views.Templates.Tasks"
 			 xmlns:vm="using:Knossos.NET.ViewModels"
 			 Background="{StaticResource BackgroundColorPrimary}"
 			 x:DataType="vm:TaskViewModel">

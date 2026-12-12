@@ -4,9 +4,10 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Mods;
 using Knossos.NET.Views;
+using Knossos.NET.ViewModels.Templates.Mods;
+using Knossos.NET.ViewModels.Templates.Shared;
 using ObservableCollections;
 
 namespace Knossos.NET.ViewModels

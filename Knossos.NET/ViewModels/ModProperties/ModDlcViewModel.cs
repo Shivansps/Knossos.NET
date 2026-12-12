@@ -1,7 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.ModEditor;
+using Knossos.NET.Classes.ModProperties;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.NebulaApi;
+using Knossos.NET.Classes.Tasks;
+using Knossos.NET.ViewModels.Templates.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;

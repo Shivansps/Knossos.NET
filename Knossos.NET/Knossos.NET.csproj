@@ -28,14 +28,14 @@
     <Compile Update="Views\NebulaModListView.axaml.cs">
       <DependentUpon>NebulaModListView.axaml</DependentUpon>
     </Compile>
-    <Compile Update="Views\Templates\NebulaModCardView.axaml.cs">
+    <Compile Update="Views\Templates\Mods\NebulaModCardView.axaml.cs">
       <DependentUpon>NebulaModCardView.axaml</DependentUpon>
     </Compile>
     <Compile Update="Views\Windows\CleanupKnossosLibraryView.axaml.cs">
       <DependentUpon>CleanupKnossosLibraryView.axaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Compile Update="Views\Templates\CheckableModListView.axaml.cs">
+    <Compile Update="Views\Templates\Mods\CheckableModListView.axaml.cs">
       <DependentUpon>CheckableModListView.axaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>

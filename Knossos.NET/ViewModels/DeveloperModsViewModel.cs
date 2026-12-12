@@ -1,7 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Mods;
 using Knossos.NET.Views;
+using Knossos.NET.ViewModels.Templates.ModEditor;
+using Knossos.NET.ViewModels.Templates.NebulaAccount;
 using System;
 using System.Linq;
 using Avalonia.Threading;

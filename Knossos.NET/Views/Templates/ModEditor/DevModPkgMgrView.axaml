@@ -1,0 +1,115 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Knossos.NET.ViewModels.Templates.ModEditor"
+             x:Class="Knossos.NET.Views.Templates.ModEditor.DevModPkgMgrView" x:DataType="vm:DevModPkgMgrViewModel">
+  <Grid RowDefinitions="Auto,*" RowSpacing="8">
+    <WrapPanel>
+      <Button Content="Add package" Margin="0,0,6,4">
+        <Button.Flyout>
+          <Flyout>
+            <StackPanel Classes="Futuristic" Width="260" Spacing="6">
+              <TextBox Classes="editorField" Text="{Binding NewPackageName}" Watermark="Package name" AutomationProperties.Name="Package name"/>
+              <TextBlock Classes="muted" Text="{Binding NewPackageFolder, StringFormat='Folder: {0}'}" TextWrapping="Wrap"/>
+              <Button Command="{Binding CreatePackage}" Classes="accent" Content="Create package"/>
+            </StackPanel>
+          </Flyout>
+        </Button.Flyout>
+      </Button>
+    </WrapPanel>
+    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="0,0,8,0" Spacing="10">
+        <ItemsControl ItemsSource="{Binding EditorPackageItems}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border BorderBrush="{DynamicResource FuturisticBorder}" BorderThickness="1" CornerRadius="4"
+                      Background="{DynamicResource FuturisticBackground}" Padding="10" Margin="0,0,0,8">
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                    <CheckBox IsChecked="{Binding IsEnabled}" ToolTip.Tip="Include this package when playing"
+                              AutomationProperties.Name="Enable package"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Package.name}" Classes="heading" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Package.name}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding DiskSpace}" Classes="muted" VerticalAlignment="Center"/>
+                  </Grid>
+                  <WrapPanel>
+                    <ComboBox SelectedIndex="{Binding PackageStatusIndex}" AutomationProperties.Name="Package status" Margin="0,0,6,4">
+                      <ComboBoxItem ToolTip.Tip="Always installed">Required</ComboBoxItem>
+                      <ComboBoxItem ToolTip.Tip="Selected by default">Recommended</ComboBoxItem>
+                      <ComboBoxItem ToolTip.Tip="Available when selected">Optional</ComboBoxItem>
+                    </ComboBox>
+                    <CheckBox IsChecked="{Binding PackVP}" Content="Pack as VP" Margin="0,0,6,4" ToolTip.Tip="VPs have a 2 GB size limit"/>
+                    <Button Command="{Binding OpenModPackageFolder}" Margin="0,0,6,4" Content="Open folder"/>
+                    <Button Command="{Binding AddModDependency}" Margin="0,0,6,4" Content="Add dependency"/>
+                    <Button Content="Notes" Margin="0,0,6,4">
+                      <Button.Flyout>
+                        <Flyout><TextBox Width="280" MinHeight="110" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding PackageNotes}" AutomationProperties.Name="Package notes"/></Flyout>
+                      </Button.Flyout>
+                    </Button>
+                    <Button Command="{Binding DeleteModPkg}" Classes="danger" Margin="0,0,0,4" Content="Delete package"/>
+                  </WrapPanel>
+                  <ItemsControl ItemsSource="{Binding DependencyItems}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border BorderBrush="{DynamicResource FuturisticBorder}" BorderThickness="0,1,0,0" Padding="0,8,0,4">
+                          <StackPanel Spacing="5">
+                            <ComboBox SelectedIndex="{Binding ModSelectedIndex}" ItemsSource="{Binding ModItems}"
+                                      HorizontalAlignment="Stretch" AutomationProperties.Name="Dependency mod"/>
+                            <WrapPanel>
+                              <ComboBox SelectedIndex="{Binding VersionTypeIndex}" AutomationProperties.Name="Version comparison" Margin="0,0,5,4">
+                                <ComboBoxItem ToolTip.Tip="Exact version">==</ComboBoxItem>
+                                <ComboBoxItem ToolTip.Tip="At least this version">&gt;=</ComboBoxItem>
+                                <ComboBoxItem ToolTip.Tip="Same major and minor version, at least this patch">~</ComboBoxItem>
+                                <ComboBoxItem ToolTip.Tip="At most this version">&lt;=</ComboBoxItem>
+                                <ComboBoxItem ToolTip.Tip="Newer than this version">&gt;</ComboBoxItem>
+                                <ComboBoxItem ToolTip.Tip="Older than this version">&lt;</ComboBoxItem>
+                              </ComboBox>
+                              <ComboBox SelectedIndex="{Binding VersionSelectedIndex}" ItemsSource="{Binding VersionItems}"
+                                        MaxWidth="180" Margin="0,0,5,4" AutomationProperties.Name="Dependency version"/>
+                              <Button IsVisible="{Binding DisplayPackages}" Content="Packages" Margin="0,0,5,4">
+                                <Button.Flyout>
+                                  <Flyout>
+                                    <ScrollViewer MaxHeight="340" Width="260" HorizontalScrollBarVisibility="Disabled">
+                                      <ItemsControl ItemsSource="{Binding Packages}">
+                                        <ItemsControl.ItemTemplate>
+                                          <DataTemplate><CheckBox IsEnabled="{Binding CanSelect}" IsChecked="{Binding Selected}" Content="{Binding Name, Converter={StaticResource escapeUnderscoresConverter}}"/></DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                      </ItemsControl>
+                                    </ScrollViewer>
+                                  </Flyout>
+                                </Button.Flyout>
+                              </Button>
+                              <Button Command="{Binding ReloadDependency}" Margin="0,0,5,4" Content="Refresh"/>
+                              <Button Command="{Binding DeleteDependency}" Classes="danger" Content="Remove"/>
+                            </WrapPanel>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="heading" Text="Mod load order"/>
+        <ItemsControl ItemsSource="{Binding EditorFlagItems}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="5" Margin="0,0,0,5">
+                <Button Command="{Binding FlagUP}" Content="↑" AutomationProperties.Name="Move mod up"/>
+                <Button Grid.Column="1" Command="{Binding FlagDown}" Content="↓" AutomationProperties.Name="Move mod down"/>
+                <TextBlock Grid.Column="2" Text="{Binding FlagName}" IsVisible="{Binding !IsThisMod}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Grid.Column="2" Text="{Binding FlagName, StringFormat='{}{0} (this mod)'}" IsVisible="{Binding IsThisMod}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Expander Header="Dependency guidance" Theme="{StaticResource FuturisticExpander}">
+          <StackPanel Spacing="6">
+            <TextBlock TextWrapping="Wrap" Text="Put the mod and FSO dependencies shared by all players in a required package."/>
+            <TextBlock TextWrapping="Wrap" Text="Give an optional package its own dependencies when it needs a different version. Avoid repeating a dependency across packages."/>
+          </StackPanel>
+        </Expander>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

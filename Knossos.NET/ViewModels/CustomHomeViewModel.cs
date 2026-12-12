@@ -2,8 +2,10 @@
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Fso;
+using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.Settings;
 using Knossos.NET.Views;
 using System;
 using System.Collections.Generic;
@@ -183,7 +185,7 @@ namespace Knossos.NET.ViewModels
         }
 
         /// <summary>
-        /// Opens Versions & Packages to install this mod.
+        /// Opens Versions &amp; Packages to install this mod.
         /// </summary>
         private async void Install()
         {
@@ -200,7 +202,7 @@ namespace Knossos.NET.ViewModels
         }
 
         /// <summary>
-        /// Opens Versions & Packages to modify the active version.
+        /// Opens Versions &amp; Packages to modify the active version.
         /// </summary>
         private async void Modify()
         {
@@ -217,7 +219,7 @@ namespace Knossos.NET.ViewModels
         }
 
         /// <summary>
-        /// Opens Versions & Packages to update this mod.
+        /// Opens Versions &amp; Packages to update this mod.
         /// </summary>
         private async void Update()
         {
@@ -290,7 +292,7 @@ namespace Knossos.NET.ViewModels
             }
             else
             {
-                MessageBox.Show(MainWindow.instance, "Log File " + Path.Combine(KnUtils.GetFSODataFolderPath(), "data", "fs2_open.log") + " not found.", "File not found", MessageBox.MessageBoxButtons.OK);
+                MessageBox.Notify(MainWindow.instance, "Log File " + Path.Combine(KnUtils.GetFSODataFolderPath(), "data", "fs2_open.log") + " not found.", "File not found");
             }
         }
 

@@ -1,7 +1,11 @@
 ﻿using Avalonia.Threading;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Fso;
+using Knossos.NET.Classes.ModEditor;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.Tasks;
 using Knossos.NET.Views;
+using Knossos.NET.ViewModels.Templates.Fso;
+using Knossos.NET.ViewModels.Templates.Tasks;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Threading;
@@ -373,6 +377,19 @@ namespace Knossos.NET.ViewModels
                 Log.Add(Log.LogSeverity.Error, "TaskViewModel.InstallMod()", ex);
                 return false;
             }
+        }
+
+        internal async Task<bool> MoveModsAsync(IReadOnlyList<Mod> mods, string library, ModInstallOperation operation, Action<string> reportError)
+        {
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(operation.Token);
+            var task = new TaskItemViewModel();
+            operation.Track(task);
+            Dispatcher.UIThread.Invoke(() =>
+            {
+                TaskList.Add(task);
+                taskQueue.Enqueue(task);
+            });
+            return await task.MoveModsAsync(this, mods, library, cancellation, reportError);
         }
 
         public Task CompressMod(Mod mod) => ChangeModCompressionAsync(mod, compress: true);

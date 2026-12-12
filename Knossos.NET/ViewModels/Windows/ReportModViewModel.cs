@@ -1,6 +1,7 @@
 ﻿using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.NebulaApi;
 using Knossos.NET.Views;
 
 namespace Knossos.NET.ViewModels

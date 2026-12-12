@@ -1,0 +1,12 @@
+<metadata>
+  <!-- Match the parameter names in the Javadoc imported from SDLActivity. -->
+  <attr path="/api/package[@name='org.libsdl.app']/class[@name='SDLActivity']/method[@name='messageboxShowMessageBox' and count(parameter)=7]/parameter[1]" name="name">flags</attr>
+  <attr path="/api/package[@name='org.libsdl.app']/class[@name='SDLActivity']/method[@name='messageboxShowMessageBox' and count(parameter)=7]/parameter[2]" name="name">title</attr>
+  <attr path="/api/package[@name='org.libsdl.app']/class[@name='SDLActivity']/method[@name='messageboxShowMessageBox' and count(parameter)=7]/parameter[3]" name="name">message</attr>
+  <attr path="/api/package[@name='org.libsdl.app']/class[@name='SDLActivity']/method[@name='messageboxShowMessageBox' and count(parameter)=7]/parameter[4]" name="name">buttonFlags</attr>
+  <attr path="/api/package[@name='org.libsdl.app']/class[@name='SDLActivity']/method[@name='messageboxShowMessageBox' and count(parameter)=7]/parameter[5]" name="name">buttonIds</attr>
+  <attr path="/api/package[@name='org.libsdl.app']/class[@name='SDLActivity']/method[@name='messageboxShowMessageBox' and count(parameter)=7]/parameter[6]" name="name">buttonTexts</attr>
+  <attr path="/api/package[@name='org.libsdl.app']/class[@name='SDLActivity']/method[@name='messageboxShowMessageBox' and count(parameter)=7]/parameter[7]" name="name">colors</attr>
+  <attr path="/api/package[@name='org.libsdl.app']/class[@name='SDLActivity']/method[@name='onUnhandledMessage' and count(parameter)=2]/parameter[1]" name="name">command</attr>
+  <attr path="/api/package[@name='org.libsdl.app']/class[@name='SDLActivity']/method[@name='onUnhandledMessage' and count(parameter)=2]/parameter[2]" name="name">param</attr>
+</metadata>

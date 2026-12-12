@@ -5,8 +5,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.VulkanDrivers;
 
 namespace Knossos.NET.ViewModels;
 

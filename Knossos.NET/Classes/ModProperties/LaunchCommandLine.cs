@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace Knossos.NET.Classes
+namespace Knossos.NET.Classes.ModProperties
 {
     /// <summary>Quotes launcher arguments and edits exact FSO switches without losing unrelated arguments.</summary>
     public static class LaunchCommandLine

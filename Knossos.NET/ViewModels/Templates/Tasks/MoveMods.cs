@@ -1,6 +1,6 @@
 using Avalonia.Threading;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.Tasks;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -8,24 +8,8 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Knossos.NET.ViewModels
+namespace Knossos.NET.ViewModels.Templates.Tasks
 {
-    public partial class TaskViewModel
-    {
-        internal async Task<bool> MoveModsAsync(IReadOnlyList<Mod> mods, string library, ModInstallOperation operation, Action<string> reportError)
-        {
-            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(operation.Token);
-            var task = new TaskItemViewModel();
-            operation.Track(task);
-            Dispatcher.UIThread.Invoke(() =>
-            {
-                TaskList.Add(task);
-                taskQueue.Enqueue(task);
-            });
-            return await task.MoveModsAsync(this, mods, library, cancellation, reportError);
-        }
-    }
-
     public partial class TaskItemViewModel
     {
         internal async Task<bool> MoveModsAsync(TaskViewModel tasks, IReadOnlyList<Mod> requested, string library,

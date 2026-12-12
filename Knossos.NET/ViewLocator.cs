@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Knossos.NET.ViewModels;
+using Knossos.NET.ViewModels.Templates.Content;
 using System;
 
 namespace Knossos.NET

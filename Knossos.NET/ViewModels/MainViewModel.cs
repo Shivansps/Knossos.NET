@@ -2,8 +2,12 @@
 using Avalonia.Platform;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.Settings;
 using Knossos.NET.Views;
+using Knossos.NET.ViewModels.Templates.Content;
+using Knossos.NET.ViewModels.Templates.NebulaAccount;
+using Knossos.NET.ViewModels.Templates.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -83,6 +87,7 @@ namespace Knossos.NET.ViewModels
         public MainViewModel()
         {
             Instance = this;
+            IsMenuOpen = Knossos.globalSettings.mainMenuOpen;
             TaskInfoButton = new TaskInfoButtonViewModel(this.TaskView);
             bool forceUpdate = false;
             foreach (var arg in Environment.GetCommandLineArgs())
@@ -108,8 +113,6 @@ namespace Knossos.NET.ViewModels
             }
             else
             {
-                //Apply customization for Single TC Mode
-                Knossos.globalSettings.mainMenuOpen = CustomLauncher.MenuOpenFirstTime;
                 CustomHomeVM = new CustomHomeViewModel();
                 if (CustomLauncher.MenuDisplayPlayEntry)
                 {
@@ -581,7 +584,7 @@ namespace Knossos.NET.ViewModels
             }
             else
             {
-                MessageBox.Show(MainWindow.instance, "Log File " + Path.Combine(KnUtils.GetFSODataFolderPath(), "data", "fs2_open.log") + " not found.", "File not found", MessageBox.MessageBoxButtons.OK);
+                MessageBox.Notify(MainWindow.instance, "Log File " + Path.Combine(KnUtils.GetFSODataFolderPath(), "data", "fs2_open.log") + " not found.", "File not found");
             }
         }
 
@@ -589,6 +592,7 @@ namespace Knossos.NET.ViewModels
         {
             IsMenuOpen = !IsMenuOpen;
             Knossos.globalSettings.mainMenuOpen = IsMenuOpen;
+            Knossos.globalSettings.Save(writeIni: false);
         }
 
         /// <summary>

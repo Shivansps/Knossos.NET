@@ -1,6 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
-using Knossos.NET.Classes;
+using Knossos.NET.Classes.Mods;
 using Knossos.NET.ViewModels;
 using System;
 using System.Globalization;

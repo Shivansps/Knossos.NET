@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using Knossos.NET.Views;
+using Knossos.NET.ViewModels.Templates.Mods;
 using ObservableCollections;
 using System;
 using System.Collections.Generic;

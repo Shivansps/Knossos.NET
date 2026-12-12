@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Knossos.NET.ViewModels.Templates.ModEditor" xmlns:m="using:Knossos.NET.Classes.Mods"
+             x:Class="Knossos.NET.Views.Templates.ModEditor.DevModVersionsView" x:DataType="vm:DevModVersionsViewModel">
+  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+    <WrapPanel IsEnabled="{Binding ButtonsEnabled}">
+      <Button Classes="accent" Content="New version" Margin="0,0,6,4" x:Name="CreateVersion">
+        <Button.Flyout>
+          <Flyout>
+            <StackPanel Classes="Futuristic" Spacing="8" Width="260">
+              <TextBlock Text="{Binding CurrentVersion, StringFormat='Copy version {0}'}" Classes="heading"/>
+              <TextBox Classes="editorField" Watermark="New version" Text="{Binding NewVersion}" AutomationProperties.Name="New version"/>
+              <Button Classes="accent" Command="{Binding CreateNewVersion}" CommandParameter="{Binding #CreateVersion}" Content="Create version"/>
+            </StackPanel>
+          </Flyout>
+        </Button.Flyout>
+      </Button>
+      <Button Command="{Binding CreateDevEnv}" IsVisible="{Binding !ModHasDevEnvVersion}" Margin="0,0,6,4" Content="New developer version"/>
+      <Button Command="{Binding LoadVersionsFromNebula}" IsVisible="{Binding !IsDlc}" Margin="0,0,6,4" Content="Install locally"/>
+      <Button Command="{Binding DeleteAll}" Classes="danger" Margin="0,0,6,4" Content="Delete all local versions"/>
+    </WrapPanel>
+    <ListBox Grid.Row="1" ItemsSource="{Binding Mods}" SelectedIndex="{Binding SelectedIndex}" IsEnabled="{Binding ButtonsEnabled}"
+             Background="{DynamicResource FuturisticBackground}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+             AutomationProperties.Name="Local versions">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="m:Mod">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Margin="4,3">
+            <TextBlock Text="{Binding version}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Grid.Column="1" Classes="muted" Text="Public" IsVisible="{Binding !isPrivate}"/>
+            <TextBlock Grid.Column="1" Foreground="#FFBD81" Text="Private" IsVisible="{Binding isPrivate}"/>
+            <TextBlock Grid.Column="2" Foreground="#8ED7B8" Text="On Nebula" IsVisible="{Binding inNebula}"/>
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <StackPanel Grid.Row="2" Spacing="4" IsEnabled="{Binding ButtonsEnabled}">
+      <TextBlock Classes="muted" Text="{Binding CurrentVersion, StringFormat='Actions for {0}'}" TextWrapping="Wrap"/>
+      <WrapPanel>
+        <Button Command="{Binding UploadMod}" Classes="accent" IsVisible="{Binding !IsDevEnvVersion}" Margin="0,0,6,4" Content="{Binding UploadLabel}"/>
+        <Button Command="{Binding UploadModAdvanced}" IsVisible="{Binding CanUseAdvancedUpload}" Margin="0,0,6,4" Content="Advanced upload"/>
+        <Button Command="{Binding ChangeVisibility}" IsVisible="{Binding !IsDevEnvVersion}" Margin="0,0,6,4" Content="{Binding VisibilityButtonText}"/>
+        <Button Command="{Binding DeleteNebula}" Classes="danger" IsVisible="{Binding !IsDevEnvVersion}" Margin="0,0,6,4" Content="Delete from Nebula"/>
+        <Button Command="{Binding DeleteLocally}" Classes="danger" Margin="0,0,6,4" Content="Delete locally"/>
+      </WrapPanel>
+    </StackPanel>
+  </Grid>
+</UserControl>

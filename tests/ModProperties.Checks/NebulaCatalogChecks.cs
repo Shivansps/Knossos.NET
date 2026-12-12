@@ -5,8 +5,9 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Knossos.NET;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.NebulaApi;
+using Knossos.NET.Classes.Settings;
 using Knossos.NET.ViewModels;
 
 static partial class Program
@@ -15,7 +16,7 @@ static partial class Program
     {
         const BindingFlags staticInternals = BindingFlags.Static | BindingFlags.NonPublic;
         const BindingFlags instanceInternals = BindingFlags.Instance | BindingFlags.NonPublic;
-        var catalogType = typeof(Nebula).Assembly.GetType("Knossos.NET.Models.NebulaCatalog")!;
+        var catalogType = typeof(Nebula).Assembly.GetType("Knossos.NET.Classes.NebulaApi.NebulaCatalog")!;
         var read = catalogType.GetMethod("ReadAsync", staticInternals)!;
         object Read(string path)
         {

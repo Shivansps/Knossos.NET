@@ -4,8 +4,9 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.ViewModels.Templates.Mods;
 
 namespace Knossos.NET.ViewModels
 {

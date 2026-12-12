@@ -1,10 +1,11 @@
-﻿using Knossos.NET.Models;
+﻿using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.NebulaApi;
 using System;
 using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 
-namespace Knossos.NET.ViewModels
+namespace Knossos.NET.ViewModels.Templates.Tasks
 {
     public partial class TaskItemViewModel : ViewModelBase
     {

@@ -1,8 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.VisualTree;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.NebulaApi;
+using Knossos.NET.Classes.Settings;
 using Knossos.NET.ViewModels;
 using Knossos.NET.Views;
 using System.IO.Compression;
@@ -184,16 +185,16 @@ static partial class Program
                 "updating an enabled DLC changes only this target version and preserves the shared older download");
             using (var frame = window.CaptureRenderedFrame()) frame?.Save(Path.Combine(output, "dlc-manager.png"));
 
-            var helper = typeof(Knet).Assembly.GetType("Knossos.NET.Classes.DeveloperDlc")!;
+            var helper = typeof(Knet).Assembly.GetType("Knossos.NET.Classes.ModEditor.DeveloperDlc")!;
             var getEnabled = helper.GetMethod("GetEnabledForLaunch", staticPrivate)!;
             Mod[] EnabledFor(Mod mod) => (Mod[])getEnabled.Invoke(null, new object[] { mod })!;
             var mount = EnabledFor(target).Single();
             Check(mount.version == "1.10.0" && EnabledFor(oldTarget).Single().version == "1.9.0"
                 && EnabledFor(differentMod).Length == 0, "launch resolution reads the compatible pin from each exact target version");
-            var launchType = typeof(Knet).Assembly.GetType("Knossos.NET.Classes.FsoModLaunch")!;
+            var launchType = typeof(Knet).Assembly.GetType("Knossos.NET.Classes.Fso.FsoModLaunch")!;
             var launch = launchType.GetMethod("Create")!.Invoke(null, new object[] { target, new List<Mod>(), false })!;
             launch = launchType.GetMethod("WithDlcs", instancePrivate)!.Invoke(launch, new object[] { target, new[] { mount } })!;
-            var bootstrap = typeof(Knet).Assembly.GetType("Knossos.NET.Classes.FsoBootstrap")!;
+            var bootstrap = typeof(Knet).Assembly.GetType("Knossos.NET.Classes.Fso.FsoBootstrap")!;
             var write = (Task<(string Path, string ArgumentPath)>)bootstrap.GetMethod("WriteManifestAsync", staticPrivate)!
                 .Invoke(null, new object?[] { 1, Path.Combine(output, "prefs"), false, null, target, launch })!;
             Pump(write);

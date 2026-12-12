@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using Avalonia.Media;
 
-namespace Knossos.NET.ViewModels
+namespace Knossos.NET.ViewModels.Templates.Tasks
 {
     public partial class TaskItemViewModel : ViewModelBase
     {

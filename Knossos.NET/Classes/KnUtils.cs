@@ -3,8 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media;
 using Avalonia.Threading;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.NebulaApi;
+using Knossos.NET.Classes.Settings;
 using Knossos.NET.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
@@ -1238,7 +1239,7 @@ namespace Knossos.NET
         }
 
         /// <summary>
-        /// Get a color by resource key specified on AppStyles.axaml
+        /// Get a color by resource key specified on Styles/AppStyles.axaml
         /// </summary>
         /// <param name="colorKeyName"></param>
         /// <returns>Color IBrush or transparent if error</returns>

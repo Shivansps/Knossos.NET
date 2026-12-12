@@ -1,5 +1,4 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using Knossos.NET.Models;
 using Knossos.NET.Views;
 
 namespace Knossos.NET.ViewModels

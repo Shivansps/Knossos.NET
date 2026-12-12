@@ -6,7 +6,7 @@ using AndroidX.Core.View;
 using Avalonia;
 using Avalonia.Android;
 using Avalonia.Threading;
-using Knossos.NET.Classes;
+using Knossos.NET.Classes.Helpers;
 using AndroidNet = global::Android.Net;
 
 namespace Knossos.NET.Android;

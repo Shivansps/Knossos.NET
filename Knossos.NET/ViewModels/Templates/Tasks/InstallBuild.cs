@@ -1,7 +1,11 @@
 ﻿using Avalonia.Threading;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Fso;
+using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.NebulaApi;
+using Knossos.NET.Classes.Tasks;
 using Knossos.NET.Views;
+using Knossos.NET.ViewModels.Templates.Fso;
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
@@ -14,7 +18,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Knossos.NET.ViewModels
+namespace Knossos.NET.ViewModels.Templates.Tasks
 {
     public partial class TaskItemViewModel : ViewModelBase
     {

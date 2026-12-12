@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:classes="using:Knossos.NET.Classes"
+             xmlns:classes="using:Knossos.NET.Classes.Helpers"
              xmlns:views="using:Knossos.NET.Views"
              x:Class="Knossos.NET.Views.AndroidLibraryPickerView"
              x:DataType="views:AndroidLibraryPickerView">

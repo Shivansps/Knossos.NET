@@ -2,8 +2,10 @@
 using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.NebulaApi;
 using Knossos.NET.Views;
+using Knossos.NET.ViewModels.Templates.ModEditor;
 using System;
 using System.Collections.Generic;
 using System.Linq;

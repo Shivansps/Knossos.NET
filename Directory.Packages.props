@@ -25,4 +25,8 @@
     <PackageVersion Include="SharpCompress" Version="0.49.1" />
     <PackageVersion Include="WindowsShortcutFactory" Version="1.2.0" />
   </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <!-- SkiaSharp 3 supplies Android native libraries aligned for 16 KB memory pages. -->
+    <PackageVersion Include="SkiaSharp" Version="3.119.2" />
+  </ItemGroup>
 </Project>

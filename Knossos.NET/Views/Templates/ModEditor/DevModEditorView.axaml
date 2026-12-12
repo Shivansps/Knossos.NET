@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Knossos.NET.ViewModels.Templates.ModEditor"
+             xmlns:tools="using:Knossos.NET.Classes.ModEditor"
+             x:Class="Knossos.NET.Views.Templates.ModEditor.DevModEditorView"
+             x:DataType="vm:DevModEditorViewModel">
+  <Grid RowDefinitions="Auto,*" RowSpacing="10">
+    <Border Classes="surface" Padding="10">
+      <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*" ColumnSpacing="12" RowSpacing="8">
+        <Border x:Name="ProjectTile" Grid.RowSpan="2" Width="{Binding TileWidth}" MinHeight="84"
+                MaxHeight="{Binding TileMaxHeight}" CornerRadius="4" ClipToBounds="True"
+                BorderThickness="1" BorderBrush="{DynamicResource FuturisticAccent}">
+          <Image Source="{Binding ModImage}" Stretch="UniformToFill"/>
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="Bold" TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="{Binding Name}"/>
+          <TextBlock Classes="muted" Text="{Binding Version, StringFormat='Active version {0}'}" TextWrapping="Wrap"/>
+          <TextBlock IsVisible="{Binding SaveFailed}" Foreground="#FF9898" Text="Could not save changes to disk." TextWrapping="Wrap"/>
+        </StackPanel>
+        <WrapPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
+          <Button Classes="play" Command="{Binding PlayMod}" CommandParameter="release" IsVisible="{Binding CanPlay}"
+                  Margin="0,0,6,4" Content="Play"/>
+          <Button Classes="editor" IsVisible="{Binding HasLaunchOptions}" Margin="0,0,6,4" Content="Launch options">
+            <Button.Flyout>
+              <Flyout>
+                <StackPanel Spacing="5" Classes="Futuristic">
+                  <StackPanel.Styles>
+                    <Style Selector="Button">
+                      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                    </Style>
+                  </StackPanel.Styles>
+                  <Button Command="{Binding PlayMod}" CommandParameter="qtfred" Content="QtFred" IsVisible="{Binding CanOpenQtFred}"/>
+                  <Button Command="{Binding PlayMod}" CommandParameter="fred2" Content="Fred2" IsVisible="{Binding CanOpenFred}"/>
+                  <Button Command="{Binding PlayMod}" CommandParameter="debug" Content="Debug" IsVisible="{Binding CanDebug}"/>
+                  <Button Command="{Binding PlayMod}" CommandParameter="qtfreddebug" Content="QtFred Debug" IsVisible="{Binding CanOpenQtFredDebug}"/>
+                  <Button Command="{Binding PlayMod}" CommandParameter="fred2debug" Content="Fred2 Debug" IsVisible="{Binding CanOpenFredDebug}"/>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <Button Command="{Binding OpenModFolder}" Margin="0,0,6,4" Content="Open folder"/>
+          <Button x:Name="ToolsButton" IsVisible="{Binding ToolsAvailable}" Margin="0,0,0,4" Content="Tools">
+            <Button.Flyout>
+              <Flyout>
+                <StackPanel Spacing="6" Width="220" Classes="Futuristic EditorWorkspace">
+                  <ListBox ItemsSource="{Binding ToolItems}" SelectedItem="{Binding SelectedTool, Mode=TwoWay}"
+                           IsVisible="{Binding HasTools}" MaxHeight="220" Background="{DynamicResource FuturisticBackground}"
+                           ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Select modding tool">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="tools:Tool">
+                        <TextBlock Text="{Binding name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding name}"/>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <TextBlock Classes="muted" IsVisible="{Binding !HasTools}" Text="No modding tools installed."/>
+                  <Button Command="{Binding OpenTool}" IsEnabled="{Binding CanOpenTool}" Content="Open tool"/>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </WrapPanel>
+      </Grid>
+    </Border>
+
+    <Border Grid.Row="1" Classes="surface" Padding="10,6,10,10">
+      <TabControl Classes="editorTabs" SelectedIndex="{Binding TabIndex}">
+        <TabItem Header="Versions">
+          <ContentControl Margin="0,8,0,0" Content="{Binding VersionsView}"/>
+        </TabItem>
+        <TabItem Header="Details">
+          <ContentControl Margin="0,8,0,0" Content="{Binding DetailsView}"/>
+        </TabItem>
+        <TabItem Header="Packages">
+          <ContentControl Margin="0,8,0,0" Content="{Binding PkgMgrView}"/>
+        </TabItem>
+        <TabItem Header="FSO Settings" IsVisible="{Binding !IsEngineBuild}">
+          <ContentControl Margin="0,8,0,0" Content="{Binding FsoSettingsView}"/>
+        </TabItem>
+        <TabItem Header="Members">
+          <ContentControl Margin="0,8,0,0" Content="{Binding MembersView}"/>
+        </TabItem>
+      </TabControl>
+    </Border>
+  </Grid>
+</UserControl>

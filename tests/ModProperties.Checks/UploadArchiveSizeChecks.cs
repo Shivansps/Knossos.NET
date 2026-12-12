@@ -1,6 +1,9 @@
 using Knossos.NET;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.NebulaApi;
 using Knossos.NET.ViewModels;
+using Knossos.NET.ViewModels.Templates.Tasks;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -77,7 +80,7 @@ static partial class Program
         upload.packages.Single().files = new[] { reused, legacy, missing };
         upload.tags = "Multiplayer, Custom";
         const BindingFlags internals = BindingFlags.Static | BindingFlags.NonPublic;
-        var fill = typeof(Mod).Assembly.GetType("Knossos.NET.Classes.UploadArchiveSizes")!
+        var fill = typeof(Mod).Assembly.GetType("Knossos.NET.Classes.Tasks.UploadArchiveSizes")!
             .GetMethod("FillMissingAsync", internals)!;
         void FillSizes() => Pump((Task)fill.Invoke(null, new object?[] { upload, CancellationToken.None, null })!);
         FillSizes();

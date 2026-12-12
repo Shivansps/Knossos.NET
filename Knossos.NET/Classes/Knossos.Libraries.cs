@@ -1,6 +1,7 @@
 using Avalonia.Threading;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.Settings;
+using Knossos.NET.Classes.Tasks;
 using Knossos.NET.ViewModels;
 using System;
 using System.Collections.Concurrent;

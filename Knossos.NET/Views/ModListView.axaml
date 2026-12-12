@@ -4,7 +4,8 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
 			 x:Class="Knossos.NET.Views.ModListView"
-			 xmlns:v="using:Knossos.NET.Views"
+			 xmlns:modViews="using:Knossos.NET.Views.Templates.Mods"
+			 xmlns:sharedViews="using:Knossos.NET.Views.Templates.Shared"
 			 xmlns:vm="using:Knossos.NET.ViewModels"
 			 x:DataType="vm:ModListViewModel">
 	
@@ -94,13 +95,13 @@
 		<ScrollViewer Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" AllowAutoHide="False">
 			<StackPanel>
 				<StackPanel IsVisible="{Binding Sorting}">
-					<v:LoadingIconView Width="80" Height="80" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="50,50,0,0" Content="{Binding LoadingAnimation}"/>
+					<sharedViews:LoadingIconView Width="80" Height="80" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="50,50,0,0" Content="{Binding LoadingAnimation}"/>
 					<Label FontWeight="Bold" FontSize="20" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="60,0,0,0">Loading...</Label>
 				</StackPanel>
 				<ItemsControl IsVisible="{Binding !Sorting}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ItemsSource="{Binding CardsView}">
 					<ItemsControl.ItemTemplate>
 						<DataTemplate>
-							<v:ModCardView Margin="2.5" Content="{Binding}"/>
+							<modViews:ModCardView Margin="2.5" Content="{Binding}"/>
 						</DataTemplate>
 					</ItemsControl.ItemTemplate>
 					<ItemsControl.ItemsPanel>

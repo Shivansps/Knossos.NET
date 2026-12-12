@@ -1,6 +1,6 @@
 ﻿using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Settings;
 using Knossos.NET.Views;
 
 namespace Knossos.NET.ViewModels

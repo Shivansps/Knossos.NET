@@ -1,15 +1,15 @@
-﻿using Knossos.NET.Models;
+﻿using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.Mods;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Threading;
-using Knossos.NET.Classes;
 using System.Text;
 using Avalonia.Media;
 
-namespace Knossos.NET.ViewModels
+namespace Knossos.NET.ViewModels.Templates.Tasks
 {
     public partial class TaskItemViewModel : ViewModelBase
     {

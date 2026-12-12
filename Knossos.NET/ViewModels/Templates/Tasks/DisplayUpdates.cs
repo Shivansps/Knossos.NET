@@ -1,11 +1,11 @@
 ﻿using Avalonia.Threading;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Mods;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Media;
 
-namespace Knossos.NET.ViewModels
+namespace Knossos.NET.ViewModels.Templates.Tasks
 {
     public partial class TaskItemViewModel : ViewModelBase
     {

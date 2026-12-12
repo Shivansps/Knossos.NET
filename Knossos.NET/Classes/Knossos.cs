@@ -1,7 +1,14 @@
 ﻿using Avalonia.Platform;
 using Avalonia.Threading;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.FS2Installer;
+using Knossos.NET.Classes.Fso;
+using Knossos.NET.Classes.GitHub;
+using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.ModEditor;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.NebulaApi;
+using Knossos.NET.Classes.Settings;
+using Knossos.NET.Classes.Tasks;
 using Knossos.NET.ViewModels;
 using Knossos.NET.Views;
 using Microsoft.VisualBasic.FileIO;
@@ -864,7 +871,7 @@ namespace Knossos.NET
                                     catch(Exception ex)
                                     {
                                         Dispatcher.UIThread.Invoke(() => { 
-                                            MessageBox.Show(MainWindow.instance, "An error has ocurred during the 2nd phase of the update. The operation was cancelled.", "Update error", MessageBox.MessageBoxButtons.OK);
+                                            MessageBox.Notify(MainWindow.instance, "An error has ocurred during the 2nd phase of the update. The operation was cancelled.", "Update error");
                                         });
                                         Log.Add(Log.LogSeverity.Error, "Knossos.CheckKnetUpdates()", ex);
                                     }
@@ -1732,7 +1739,7 @@ namespace Knossos.NET
                 if (folderLevel == 0 )
                 {
                     Dispatcher.UIThread.Invoke(() => {
-                        MessageBox.Show(MainWindow.instance, "KnossosNET either cannot find or does not have permission to read a previously selected Library Folder.\nEither select a new Library Folder in KnossosNET's settings, or check if the folder is now protected.", "Knossos.NET Library Folder Error" , MessageBox.MessageBoxButtons.OK);
+                        MessageBox.Notify(MainWindow.instance, "KnossosNET either cannot find or does not have permission to read a previously selected Library Folder.\nEither select a new Library Folder in KnossosNET's settings, or check if the folder is now protected.", "Knossos.NET Library Folder Error" );
                     });
                 }
             }

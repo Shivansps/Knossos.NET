@@ -1,10 +1,11 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Knossos.NET;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Fso;
+using Knossos.NET.Classes.Mods;
 using Knossos.NET.ViewModels;
 using Knossos.NET.Views;
 using Knossos.NET.Views.Windows;
@@ -12,6 +13,13 @@ using System.Reflection;
 
 static partial class Program
 {
+    static KeyEventArgs RaiseEscape(Control source)
+    {
+        var args = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Escape };
+        source.RaiseEvent(args);
+        return args;
+    }
+
     static void BuildLibraryChecks(string output, string first, string second)
     {
         var playModel = new ModListViewModel();
@@ -63,6 +71,14 @@ static partial class Program
                       buttons.Children.OfType<Button>().All(b => b.Bounds.Right <= buttons.Bounds.Width + 1),
                     $"message wraps and all buttons fit in {(singleWindow ? "single-window overlay" : "native window")}");
                 Check((string?)librarySelector.SelectedItem == first, "engine confirmation defaults to the first library");
+                if (singleWindow)
+                {
+                    librarySelector.IsDropDownOpen = true;
+                    var dropdownEscape = RaiseEscape(host);
+                    Check(!dropdownEscape.Handled && !pending.IsCompleted,
+                        "Escape remains available to the open library picker without closing the dialog");
+                    librarySelector.IsDropDownOpen = false;
+                }
                 librarySelector.SelectedIndex = 1;
                 var button = buttons.Children.OfType<Button>().Single(b =>
                     Equals(b.Content, singleWindow ? "Developer mode" : "Yes"));
@@ -71,6 +87,27 @@ static partial class Program
                 Check(pending.Result == (singleWindow ? MessageBox.MessageBoxResult.InstallDeveloper : MessageBox.MessageBoxResult.Yes, second),
                     "engine confirmation returns both the action and the selected library");
             }
+
+            settings.singleViewMode = false;
+            var native = MessageBox.Show(host, "Continue?", "Native dialog", MessageBox.MessageBoxButtons.YesNo);
+            var nativeEscape = RaiseEscape(host.OwnedWindows.Single());
+            Check(nativeEscape.Handled, "the native dialog handles Escape at window level");
+            Pump(native);
+            Check(native.Result == MessageBox.MessageBoxResult.Cancel, "Escape cancels the native Yes/No dialog");
+
+            settings.singleViewMode = true;
+            var below = MessageBox.Show(host, "Continue?", "Lower dialog", MessageBox.MessageBoxButtons.YesNo);
+            var above = MessageBox.Show(host, "Information", "Upper dialog", MessageBox.MessageBoxButtons.OK);
+            // Route the event from the main view, outside the visual tree of both dialogs.
+            var overlayEscape = RaiseEscape((MainView)host.Content!);
+            Check(overlayEscape.Handled && !below.IsCompleted,
+                "Escape from outside the overlays is handled only by the topmost dialog");
+            Pump(above);
+            Check(above.Result == MessageBox.MessageBoxResult.Cancel, "Escape dismisses an OK dialog as Cancel");
+            host.GetVisualDescendants().OfType<MessageBox>().Single().FindControl<WrapPanel>("ButtonsHostPanel")!
+                .Children.OfType<Button>().Single(b => b.Content is "No").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Pump(below);
+            Check(below.Result == MessageBox.MessageBoxResult.No, "clicking No returns No");
 
             settings.libraryPaths = new() { first };
             var singleLibrary = MessageBox.ShowWithLibrary(host, "Install this engine?", "Install FSO engine build",
@@ -84,6 +121,16 @@ static partial class Program
             Pump(singleLibrary);
             Check(singleLibrary.Result == (MessageBox.MessageBoxResult.Yes, first),
                 "the only configured library is returned even when the picker is hidden");
+
+            settings.singleViewMode = false;
+            var failedClose = MessageBox.Show(host, "Continue?", "Failed dismissal", MessageBox.MessageBoxButtons.YesNo);
+            var failedWindow = host.OwnedWindows.Single();
+            failedWindow.Closed += (_, _) => throw new InvalidOperationException("Test dismissal failure");
+            ((MessageBox)failedWindow.Content!).FindControl<WrapPanel>("ButtonsHostPanel")!
+                .Children.OfType<Button>().Single(b => b.Content is "Yes").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Pump(failedClose);
+            Check(failedClose.Result == MessageBox.MessageBoxResult.Cancel,
+                "a dismissal failure cancels the confirmation before publishing an affirmative result");
         }
         finally
         {

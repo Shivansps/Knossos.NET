@@ -1,4 +1,6 @@
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia;
 using Avalonia.Layout;
@@ -32,6 +34,8 @@ namespace Knossos.NET.Views
             ContinueCancelSkipVersion,
             InstallBuildModes,
             ContinueCancelDontWarnAgain,
+            MoveVersionScope,
+            MoveCancel,
         }
 
         public enum MessageBoxResult
@@ -45,7 +49,9 @@ namespace Knossos.NET.Views
             DontWarnAgain,
             SkipVersion,
             InstallNormal,
-            InstallDeveloper
+            InstallDeveloper,
+            MoveCurrentVersion,
+            MoveAllVersions
         }
 
         private readonly TextBlock _title;
@@ -83,9 +89,26 @@ namespace Knossos.NET.Views
             return answer.Result;
         }
 
+        /// <summary>Displays an informational dialog on the UI thread without waiting for dismissal.</summary>
+        internal static void Notify(Window? parent, string text, string title)
+        {
+            try
+            {
+                _ = ShowCore(parent, text, title, MessageBoxButtons.OK, null);
+            }
+            catch (Exception ex)
+            {
+                Log.Add(Log.LogSeverity.Error, "MessageBox.Notify", ex);
+            }
+        }
+
         public static Task<(MessageBoxResult Result, string? LibraryPath)> ShowWithLibrary(
             Window? parent, string text, string title, MessageBoxButtons buttons) =>
-            ShowCore(parent, text, title, buttons, Knossos.GetLibraryPaths());
+            ShowWithLibrary(parent, text, title, buttons, Knossos.GetLibraryPaths());
+
+        public static Task<(MessageBoxResult Result, string? LibraryPath)> ShowWithLibrary(
+            Window? parent, string text, string title, MessageBoxButtons buttons, IReadOnlyList<string> libraries) =>
+            ShowCore(parent, text, title, buttons, libraries);
 
         private static Task<(MessageBoxResult Result, string? LibraryPath)> ShowCore(
             Window? parent, string text, string title, MessageBoxButtons buttons, IReadOnlyList<string>? libraries)
@@ -118,15 +141,63 @@ namespace Knossos.NET.Views
                 ? () => DialogHost.Hide(view)
                 : () => window!.Close();
 
+            var cancelled = (MessageBoxResult.Cancel, (string?)null);
+            bool dismissing = false;
+
+            void Dismiss(MessageBoxResult result)
+            {
+                if (dismissing) return;
+                dismissing = true;
+                try
+                {
+                    // Closed and DetachedFromVisualTree can run synchronously during dismissal.
+                    var library = result == MessageBoxResult.Cancel ? null : view._librarySelector.SelectedItem as string;
+                    dismiss();
+                    tcs.TrySetResult((result, library));
+                }
+                catch (Exception ex)
+                {
+                    tcs.TrySetResult(cancelled);
+                    Log.Add(Log.LogSeverity.Error, "MessageBox.Dismiss", ex);
+                }
+                finally
+                {
+                    dismissing = false;
+                }
+            }
+
+            void CancelIfClosed()
+            {
+                if (!dismissing)
+                    tcs.TrySetResult(cancelled);
+            }
+
+            void OnEscape(object? sender, KeyEventArgs e)
+            {
+                if (e.Key != Key.Escape || view._librarySelector.IsDropDownOpen ||
+                    (overlay && !DialogHost.IsTopmost(view, DialogHost.Layer.MessageBox))) return;
+                e.Handled = true;
+                Dismiss(MessageBoxResult.Cancel);
+            }
+
+            TopLevel? keyboardHost = null;
+            view.AttachedToVisualTree += (_, _) =>
+            {
+                keyboardHost = TopLevel.GetTopLevel(view);
+                keyboardHost?.AddHandler(KeyDownEvent, OnEscape, RoutingStrategies.Tunnel);
+            };
+            view.DetachedFromVisualTree += (_, _) =>
+            {
+                keyboardHost?.RemoveHandler(KeyDownEvent, OnEscape);
+                keyboardHost = null;
+                if (overlay) CancelIfClosed();
+            };
+
             void AddButton(string caption, MessageBoxResult r, bool isDefault = false, string? classes = null, double? width = null)
             {
                 var b = new Button { Content = caption, MinWidth = width ?? 100, Margin = new Thickness(4) };
                 if (!string.IsNullOrEmpty(classes)) b.Classes.Add(classes!);
-                b.Click += (_, __) =>
-                {
-                    tcs.TrySetResult((r, view._librarySelector.SelectedItem as string));
-                    dismiss();
-                };
+                b.Click += (_, _) => Dismiss(r);
                 view._buttonsHostPanel.Children.Add(b);
                 if (isDefault) view.AttachedToVisualTree += (_, __) => b.Focus();
             }
@@ -136,13 +207,13 @@ namespace Knossos.NET.Views
             if (overlay)
             {
                 if (DialogHost.Show(view, DialogHost.Layer.MessageBox,
-                    onDismiss: () => { if (tcs.TrySetResult((MessageBoxResult.Cancel, null))) DialogHost.Hide(view); }) == null)
-                    tcs.TrySetResult((MessageBoxResult.Cancel, null));
+                    onDismiss: () => Dismiss(MessageBoxResult.Cancel)) == null)
+                    tcs.TrySetResult(cancelled);
             }
             else
             {
                 view.UseWindowChrome();
-                window!.Closed += (_, __) => tcs.TrySetResult((MessageBoxResult.Cancel, null));
+                window!.Closed += (_, _) => CancelIfClosed();
 
                 if (parent != null && parent.IsVisible)
                     window.ShowDialog(parent);
@@ -189,6 +260,19 @@ namespace Knossos.NET.Views
 
             if (buttons == MessageBoxButtons.ContinueCancelSkipVersion)
                 addButtonMethod("Skip this version", MessageBoxResult.SkipVersion, false, "Option", 150);
+
+            if (buttons == MessageBoxButtons.MoveVersionScope)
+            {
+                addButtonMethod("Move this version", MessageBoxResult.MoveCurrentVersion, false, "accent", null);
+                addButtonMethod("Move all versions", MessageBoxResult.MoveAllVersions, false, "accent", null);
+                addButtonMethod("Cancel", MessageBoxResult.Cancel, true, null, null);
+            }
+
+            if (buttons == MessageBoxButtons.MoveCancel)
+            {
+                addButtonMethod("Move", MessageBoxResult.Continue, false, "accent", null);
+                addButtonMethod("Cancel", MessageBoxResult.Cancel, true, null, null);
+            }
 
             if (buttons == MessageBoxButtons.InstallBuildModes)
             {

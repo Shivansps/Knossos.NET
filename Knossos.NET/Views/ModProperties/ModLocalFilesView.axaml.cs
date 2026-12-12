@@ -11,13 +11,13 @@ namespace Knossos.NET.Views
             InitializeComponent();
             OpenModButton.PropertyChanged += (_, e) =>
             {
-                if (e.Property == IsVisibleProperty) UpdateLayout();
+                if (e.Property == IsVisibleProperty) UpdateResponsiveLayout();
             };
-            SizeChanged += (_, _) => UpdateLayout();
-            UpdateLayout();
+            SizeChanged += (_, _) => UpdateResponsiveLayout();
+            UpdateResponsiveLayout();
         }
 
-        private void UpdateLayout()
+        private void UpdateResponsiveLayout()
         {
             var width = Bounds.Width;
             PageLayout.Margin = width < 540 ? new Thickness(12, 16, 0, 16) : new Thickness(24, 20, 12, 20);

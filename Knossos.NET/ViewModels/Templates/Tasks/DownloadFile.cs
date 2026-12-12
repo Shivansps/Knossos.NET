@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Threading.Tasks;
 using System.Threading;
-using Knossos.NET.Classes;
+using Knossos.NET.Classes.NebulaApi;
+using Knossos.NET.Classes.Tasks;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
 
-namespace Knossos.NET.ViewModels
+namespace Knossos.NET.ViewModels.Templates.Tasks
 {
     public partial class TaskItemViewModel : ViewModelBase
     {
@@ -67,7 +68,7 @@ namespace Knossos.NET.ViewModels
                         throw new TaskCanceledException();
                     }
 
-                    var eligible = applyMirrorPreferences ? Models.Nebula.SelectArchiveUrls(mirrors) : mirrors;
+                    var eligible = applyMirrorPreferences ? Nebula.SelectArchiveUrls(mirrors) : mirrors;
                     if (eligible.Length == 0)
                     {
                         Info = mirrors.Length == 0 ? "No download URLs are available." : "All mirrors for this archive are disabled.";

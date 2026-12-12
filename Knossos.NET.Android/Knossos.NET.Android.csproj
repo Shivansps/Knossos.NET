@@ -15,17 +15,11 @@
 	<GenerateApplicationManifest>true</GenerateApplicationManifest>
 	<AndroidUseAapt2>true</AndroidUseAapt2>
 	<RunAOTCompilation>false</RunAOTCompilation>
+	<_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --link-attributes "$(MSBuildProjectDirectory)\trimming\AvaloniaLinkAttributes.xml"</_ExtraTrimmerArgs>
   </PropertyGroup>
 
   <ItemGroup>
-	<AndroidNativeLibrary Include="natives\arm64-v8a\*.so" Abi="arm64-v8a" />
-	<AndroidNativeLibrary Include="natives\armeabi-v7a\*.so" Abi="armeabi-v7a"/>
-	<AndroidNativeLibrary Include="natives\x86\*.so" Abi="x86" />
-	<AndroidNativeLibrary Include="natives\x86_64\*.so" Abi="x86_64"/>
-  </ItemGroup>
-
-  <ItemGroup>
-    <AndroidJavaSource Include="java\**\*.java" />
+    <TransformFile Include="bindings\SdlMetadata.xml" />
   </ItemGroup>
 	
   <ItemGroup Condition="'$(Configuration)' != 'Release'">
@@ -40,6 +34,7 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia.Android" />
+    <PackageReference Include="SkiaSharp" />
     <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" />
   </ItemGroup>
 

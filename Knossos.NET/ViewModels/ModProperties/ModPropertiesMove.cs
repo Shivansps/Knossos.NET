@@ -1,7 +1,6 @@
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Views;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,14 +11,6 @@ namespace Knossos.NET.ViewModels
 {
     public partial class ModPropertiesViewModel
     {
-        [ObservableProperty] private bool isMoveModal;
-        [ObservableProperty] private bool canMoveAllVersions;
-        [ObservableProperty] private bool moveAllVersions;
-        [ObservableProperty] private IReadOnlyList<string> moveLibraries = Array.Empty<string>();
-        [ObservableProperty]
-        [NotifyCanExecuteChangedFor(nameof(ConfirmMoveCommand))]
-        private string? selectedMoveLibrary;
-
         private bool CanMove() =>
             !disposed && !Versions.IsApplying && !IsSubmitting &&
             Knossos.GetInstalledMod(ActiveVersion.id, ActiveVersion.version) is { } installed &&
@@ -27,58 +18,52 @@ namespace Knossos.NET.ViewModels
             Knossos.GetLibraryPaths().Any(path => !Knossos.LibraryPathComparer.Equals(source, path) && Directory.Exists(path));
 
         [RelayCommand(CanExecute = nameof(CanMove))]
-        private void Move()
+        private async Task MoveAsync()
         {
-            if (IsModalOpen) return;
-            ShowMessage("Move to Different Library", "Choose where to move the selected version.");
-            CanMoveAllVersions = Knossos.GetInstalledModList(ActiveVersion.id).Count > 1;
-            MoveAllVersions = false;
-            RefreshMoveLibraries();
-            IsMoveModal = true;
-        }
+            if (IsModalOpen || !CanMove()) return;
 
-        partial void OnMoveAllVersionsChanged(bool value)
-        {
-            ModalText = value ? "Choose a destination for all installed versions. Versions already there will stay in place."
-                : "Choose where to move the selected version.";
-            RefreshMoveLibraries();
-        }
+            const string title = "Move to Different Library";
+            var version = ActiveVersion;
+            var moveAll = false;
+            if (Knossos.GetInstalledModList(version.id).Count > 1)
+            {
+                var scope = await MessageBox.Show(GetDialogOwner(), "Which installed versions do you want to move?",
+                    title, MessageBox.MessageBoxButtons.MoveVersionScope);
+                if (scope is not (MessageBox.MessageBoxResult.MoveCurrentVersion or MessageBox.MessageBoxResult.MoveAllVersions) ||
+                    !CanContinueMove(version)) return;
 
-        private Mod[] GetMoveTargets()
-        {
-            var all = Knossos.GetInstalledModList(ActiveVersion.id);
-            return (MoveAllVersions ? all : all.Where(mod => mod.version == ActiveVersion.version)).ToArray();
-        }
+                moveAll = scope == MessageBox.MessageBoxResult.MoveAllVersions;
+            }
 
-        private void RefreshMoveLibraries()
-        {
-            var targets = GetMoveTargets().Select(mod => Knossos.GetLibraryForPath(mod.fullPath)).ToArray();
-            var previous = SelectedMoveLibrary;
-            MoveLibraries = Knossos.GetLibraryPaths().Where(path => Directory.Exists(path) &&
-                targets.Any(source => source != null && !Knossos.LibraryPathComparer.Equals(source, path))).ToArray();
-            SelectedMoveLibrary = MoveLibraries.FirstOrDefault(path => Knossos.LibraryPathComparer.Equals(previous, path))
-                ?? MoveLibraries.FirstOrDefault();
-        }
+            var sources = GetMoveTargets(version, moveAll).Select(mod => Knossos.GetLibraryForPath(mod.fullPath)).ToArray();
+            var destinations = Knossos.GetLibraryPaths().Where(path => Directory.Exists(path) &&
+                sources.Any(source => source != null && !Knossos.LibraryPathComparer.Equals(source, path))).ToArray();
+            if (destinations.Length == 0) return;
 
-        private void OnMoveLibraryPathsChanged()
-        {
-            MoveCommand.NotifyCanExecuteChanged();
-            if (IsMoveModal) RefreshMoveLibraries();
-        }
+            var description = moveAll ? "all installed versions" : "this version";
+            var prompt = destinations.Length == 1 ? $"Move {description} to:\n{destinations[0]}"
+                : $"Choose a destination for {description}.";
+            if (moveAll) prompt += "\nVersions already in the destination stay in place.";
 
-        private bool CanConfirmMove() => SelectedMoveLibrary != null;
+            var (result, destination) = await MessageBox.ShowWithLibrary(GetDialogOwner(), prompt, title,
+                MessageBox.MessageBoxButtons.MoveCancel, destinations);
+            if (result != MessageBox.MessageBoxResult.Continue || destination == null || !CanContinueMove(version) ||
+                !Directory.Exists(destination) || !Knossos.GetLibraryPaths().Contains(destination, Knossos.LibraryPathComparer)) return;
 
-        [RelayCommand(CanExecute = nameof(CanConfirmMove))]
-        private async Task ConfirmMoveAsync()
-        {
-            if (!IsMoveModal || SelectedMoveLibrary is not { } destination) return;
-            var targets = GetMoveTargets().Where(mod => Knossos.GetLibraryForPath(mod.fullPath) is { } source &&
+            var targets = GetMoveTargets(version, moveAll).Where(mod => Knossos.GetLibraryForPath(mod.fullPath) is { } source &&
                 !Knossos.LibraryPathComparer.Equals(source, destination)).ToArray();
             if (targets.Length == 0) return;
+
             SaveOptions();
-            CloseModal();
             await Versions.RunLibraryMoveAsync(targets, destination);
         }
+
+        private bool CanContinueMove(Mod version) => ReferenceEquals(ActiveVersion, version) && !IsModalOpen && CanMove();
+
+        private static IEnumerable<Mod> GetMoveTargets(Mod version, bool moveAll) =>
+            Knossos.GetInstalledModList(version.id).Where(mod => moveAll || mod.version == version.version);
+
+        private void OnMoveLibraryPathsChanged() => MoveCommand.NotifyCanExecuteChanged();
 
         internal void RefreshVersionPathsAfterMove(string previousActivePath)
         {

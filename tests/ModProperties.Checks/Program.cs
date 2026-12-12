@@ -5,10 +5,15 @@ using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Fso;
+using Knossos.NET.Classes.ModProperties;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.Settings;
+using Knossos.NET.Classes.Tasks;
 using Knossos.NET.ViewModels;
 using Knossos.NET.Views;
+using Knossos.NET.ViewModels.Templates.Fso;
+using Knossos.NET.ViewModels.Templates.Tasks;
 using Knossos.NET;
 
 sealed class CheckApplication : Application
@@ -16,7 +21,7 @@ sealed class CheckApplication : Application
     public override void Initialize()
     {
         var origin = new Uri("avares://Knossos.NET/App.axaml");
-        Styles.Add(new StyleInclude(origin) { Source = new Uri("avares://Knossos.NET/AppStyles.axaml") });
+        Styles.Add(new StyleInclude(origin) { Source = new Uri("avares://Knossos.NET/Styles/AppStyles.axaml") });
         Styles.Add(new FluentTheme());
         Styles.Add(new StyleInclude(origin) { Source = new Uri("avares://Knossos.NET/Styles/Futuristic.axaml") });
         RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;

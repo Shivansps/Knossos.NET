@@ -1,161 +1,92 @@
-# Knossos.NET<br />
-![KnossosNET](https://i.imgur.com/xwWvwcn.png)
-<br />
-<br />
-Knossos.NET, also known as KNet, is a multi-platform launcher for Freespace 2 Open using .NET 6.0 and AvaloniaUI<br />
-<br />
+<img src="Knossos.NET.Android/Icon.png" alt="Knossos.NET" width="96">
 
-<br /><br />
-## **Current Status:**<br />
-Version 1.3.x has been released!<br />
-Check out our download page: https://knossoslauncher.com/<br />
+# Knossos.NET
 
-<br /><br />
-## **Main Improvements:**<br />
-Knossos.NET offers greatly improved performance and stability over the old Python-based Knossos.  Because it is written in C#, builds can be released much more easily.  Knossos.NET also minimizes the amount of memory and VRAM used, so that slower computers will not suffer performance penalties when running FSO.  Knossos.NET furthermore supports compressed VPs, it can create compressed VPs when using the dev tab, and it can detect duplicate installations and hardlink them, reducing hard drive footprint. Finally Knossos.NET has additional features compared to original Knossos, while still maintaining feature parity.  Some of these features are detailed below.
+Knossos.NET (KNet) is a launcher and mod manager for **FreeSpace Open**, the open-source engine for FreeSpace 2. Use it to install the engine, browse and update mods from Nebula, and manage builds and tools for mod development.
 
-<br /><br />
-## **Mod Hardlinking:**<br />
-Knossos.Net is able to create hardlinks between duplicate files or packages within the same mod.  If a file has not changed in a new version of an FSO mod, then a hardlink can be created.  Hardlinks are a way to tell the OS that we want the same file referenced in two different folders.  A hardlinked file will appear in both folders that reference it, and it will be counted again with every reference when calculating hard drive space, even though it only exists once on the disk.  Hardlinking can be disabled in Knossos.Net's settings tab, or during mod installation.
-<br /><br />
-This greately minimizes hard drive usage, but comes with two things to keep in mind: 
-<br />
-1) A hardlinked file will only be deleted once all of its references have been deleted.
-2) If one copy of a hardlinked file is altered, then all the references point to the altered file. It really is multiple references to the same file.  If you want to edit a mod's hardlinked file, please create a dev version of it in the dev tab.  This will create a non-hardlinked version that can be safely edited.
+[Download Knossos.NET](https://knossoslauncher.com/) · [GitHub releases](https://github.com/KnossosNET/Knossos.NET/releases) · [Report an issue](https://github.com/KnossosNET/Knossos.NET/issues)
 
-<br /><br />
-## **Quick Launch Cmdline:**<br />
-KnossosNET supports direct mod launch by adding a Command Line argument, this will open the launcher, and will launch FSO to play a mod with all the current settings and configurations, and close the launcher.<br />
-Example:<br />
-<br />
-KnossosNET.exe -playmod {mod-id} -version {mod-version} (optional) -exec {fso-exec-type} (optional) -build {buildid} (optional) -build-version {version} -cmdline "{additional cmd arguments for fso}"<br />
-<br />
-If no -build is given it will default to "FSO" if -build-version is also used. If -build-version is not used either mod default will be used.<br />
--build-version supports both a specific version and the special strings "NewerStable", "NewerNightly" and "NewerRc" to select the newest one of each condition that is installed.<br />
-If no version is given (KnossosNET.exe -playmod mod-id) the highest version of the mod will be launched.<br />
-If no fso-exec-type is given or "Default", or an invalid type is passed "Release" will be used instead. <br />
-Exec type options:<br />
--Default<br />
--Release<br />
--Debug<br />
--Fred2<br />
--Fred2Debug<br />
--QtFred<br />
--QtFredDebug<br />
-The "Settings" window on a mod displays the Command Line to play that mod directly via Quick Launch. You can copy that Quick Launch Command Line and use it to create a shortcut to easily launch that mod. <br />
+## Get started
 
-<br /><br />
-## **Launching FSO Across Libraries**<br />
+1. Download a Desktop build for Windows, macOS, or Linux. Android builds are available as APKs on the releases page.
+2. Open Knossos.NET and choose a library folder for mods and engine builds.
+3. Browse Nebula, select a mod, and install it. Use the mod's Properties to manage versions, packages, and launch options.
 
-Knossos.NET resolves the selected mod, dependencies and enabled developer packages before launching FSO. It queries the selected game or editor executable with `-get_flags json_v2` and uses bootstrap whenever the executable reports a compatible `bootstrap_version`, including for single-library launches. Builds without bootstrap support can launch content from one library using `-mod`. Launching content from several libraries requires a compatible build.
+Many mods require the retail FreeSpace 2 files. Standalone total conversions bundle the game content they need. [Knossos.NET downloads and setup](https://knossoslauncher.com/)
 
-For each bootstrap launch, Knossos.NET writes a separate JSON manifest and passes its absolute path with `-bootstrap`. Each root describes the directory to mount, the profile-relative `user_path` and the owning mod. The root order follows the launcher’s mod and package resolution so dependencies or DLC can intentionally override content from the selected mod. The selected mod still owns the settings and default write location. The legacy `-mod` fallback uses its first entry as the primary mod.
+## Mods, libraries, and tools
 
-The manifest is written under the effective FSO preferences directory, in `bootstrap/bootstrap-<id>.json`. An editor can reuse its original manifest when running FreeSpace, even after another mod is launched. Failed launches clean up their own manifests. Successful launches leave the small manifest files in place.
+- Install and manage mods in multiple libraries. Choose the destination when installing or move an installed version from **Properties → Local Files**.
+- Reuse disk space with compressed VP archives and optional hardlinks between identical files in different versions. Editing a hardlinked file changes every version that references it. Create a developer version before editing installed content.
+- Use filters and tags to find mods. Maintainers can propose additions through the [KNet resources repository](https://github.com/KnossosNET/KNet-General-Resources-Repo).
+- Create developer versions, work with packages, and launch tools such as FRED from the launcher.
+- Load legacy mod folders with a supported `mod.ini` when they are in the expected library location. [Supported mod.ini keys](https://wiki.hard-light.net/index.php/Mod.ini#KnossosNET_Support)
+- Package a customized launcher for a total conversion with [Custom TC Mode](https://github.com/KnossosNET/Knet-CustomTc-Mode-Example).
 
-See the [multi-library design](https://github.com/KnossosNET/Knossos.NET/issues/480) and the [FSO bootstrap documentation](https://github.com/scp-fs2open/fs2open.github.com/pull/8086).
+### Launching across libraries
 
-<br /><br />
-## **Tool Quick Launch:**<br />
-You can launch installed mod development tools with a Command Line argument (just like how you can launch mods with QuickLaunch).<br />
-KnossosNET.exe -tool {tool-id}
+Knossos.NET resolves the selected mod, its dependencies, and enabled developer packages before launching FreeSpace Open. It queries the selected executable with `-get_flags json_v2`. When a compatible `bootstrap_version` is available, it passes a separate JSON manifest for each launch with `-bootstrap`. Older builds use `-mod` for single-library launches.
 
-<br /><br />
-## **Tray Icon Mode:**<br />
-On 1.3.0 a feature to "close to tray" has been implemented, this can be enabled on global settings.<br />
-Additionally, a Command Line argument (-traymode) has been added to Knossos.NET. By starting in this mode the launcher will start to tray and will not load UI resources until the user opens the UI for the first time.<br />
-The tray icon allow to launch mods directly from there.<br />
-![TrayIcon](https://i.imgur.com/cWF4WdT.png)
+The manifest records the mount paths and order, each root's profile-relative `user_path`, and the owning mod. The selected mod still owns the settings and default write location. With the legacy `-mod` argument, the first entry is the primary mod.
 
-<br /><br />
-## **Rendering Mode:**<br />
-From 1.3.0 KnossosNET will render the UI in software mode by default to avoid use of the user GPU, but it can be set to run on hardware GPU rendering.
-<br />
-You can force the hardware rendering mode by using the "-hardware" Command Line argument or by setting an environment variable "KNET_RENDER_MODE" to "hardware".<br />
-For versions older than 1.3.0 hardware rendering is used by default and can be set to run on software mode by using "-software" or KNET_RENDER_MODE" to "software".
+Manifests live in `bootstrap/bootstrap-<id>.json` under the effective FSO preferences directory. Editors can reuse their original manifests when running the game. Failed launches remove their own manifests.
 
-<br /><br />
-## **Mod Filters and tags:**<br />
-![tags](https://i.imgur.com/KKVyuxc.png)
-<br />
-A filter and tags feature offers QOL improvements to mod search and listening.<br />
-Filters are a physical button that will display all mods that contain that filter.<br />
-Tags are words that will be used in the search function to improve search results. Before this only the mod name was used for the search.<br />
-To add filters and tags to your mods please consult in the Discord channel or create a PR or issue at the GitHub link here: https://github.com/KnossosNET/KNet-General-Resources-Repo
+[Multi-library design](https://github.com/KnossosNET/Knossos.NET/issues/480) · [FSO bootstrap implementation](https://github.com/scp-fs2open/fs2open.github.com/pull/8086)
 
+## Command line
 
-<br /><br />
-## **mod.ini Support:**<br />
-Using legacy mod.ini files for mod folders is also supported, and some additional keys were added to extend support. mod.ini can be used to attempt to load an old mod or to manually add a mod to the launcher whiout having to write a mod.json file. The folder still has to be placed in the correct path inside the library as with any other mod.<br />
+Pass these arguments to the launcher executable for your platform.
 
-Details on how KnossosNET handles mod.ini and the new keys can be found here:<br />
-https://wiki.hard-light.net/index.php/Mod.ini#KnossosNET_Support<br />
+| Arguments | Behavior |
+| --- | --- |
+| `-playmod <mod-id>` | Launch the highest installed version of the mod with its current settings. |
+| `-version <version>` | Select a mod version for `-playmod`. |
+| `-exec <type>` | Select `Release`, `Debug`, `Fred2`, `Fred2Debug`, `QtFred`, or `QtFredDebug`. `Default` uses Release. |
+| `-build <id> -build-version <version>` | Override the engine build. `-build-version` also accepts `NewerStable`, `NewerNightly`, and `NewerRc`. When only a build version is supplied, the ID defaults to `FSO`. |
+| `-cmdline "<arguments>"` | Pass additional arguments to the engine. |
+| `-tool <tool-id>` | Start an installed development tool. |
+| `-traymode` | Start the Desktop launcher in the system tray. |
+| `-hardware` or `-software` | Override Desktop rendering. You can also set `KNET_RENDER_MODE` to `hardware` or `software`. |
 
-<br /><br />
-## **CmdLine Priority Explained:**<br />
-On KnossosNET there are multiples sources of Command Line arguments that are eventually joined into a single one to launch the game, repeating arguments are not allowed.<br />
+You can copy a ready-to-use command from the mod's launch options. When launch arguments conflict, system settings take priority over the global command line, followed by the mod's command line. The mod's settings can disable the global command line for that mod.
 
-- By default, the priority works in this order:<br />
-  - _SystemCMD(Global Settings) > Global CMD > User/Mod CMD_
+## Build from source
 
-- Users also have the option to not apply the global Command Line on a per-mod basis by checking the box in a mod's settings. If checked, the priority is then only: <br />
-  - _User/Mod CMD_
+### Desktop
 
+Desktop targets .NET 6. Build the Desktop project directly when working without the Android workload.
 
-<br /><br />
-## **Dev Environment:**<br />
-- MSVC 2022<br />
-- .NET 6.0.406(or newer) SDK https://dotnet.microsoft.com/en-us/download/dotnet/6.0<br />
-- Avalonia Extension for Visual Studio https://marketplace.visualstudio.com/items?itemName=AvaloniaTeam.AvaloniaVS<br />
-- (optional) .NET 10 SDK + Android workload for android building
+```sh
+dotnet build Knossos.NET.Desktop/Knossos.NET.Desktop.csproj -p:BuildAndroid=false
+dotnet run --project Knossos.NET.Desktop/Knossos.NET.Desktop.csproj -p:BuildAndroid=false
+```
 
-<br /><br />
-## **Included Libs:**<br />
-- VP.NET<br />
-- IonKiwi.lz4 (modified for LZ41 support)<br />
+In Visual Studio, use `Knossos.NET.Desktop` as the startup project. Use **Publish → Folder** to select a supported Windows, Linux, or macOS target.
 
-<br /><br />
-## **Current NuGet Packages:**<br />
-- Avalonia 11.2.3<br />
-- Avalonia.Desktop 11.2.3<br />
-- Avalonia.Control.DataGrid 11.2.3<br />
-- Avalonia.Diagnostics 11.2.3<br />
-- Avalonia.Markup.Xaml.Loader 11.2.3<br />
-- Avalonia.Themes.Fluent 11.2.3<br />
-- Avalonia.HtmlRenderer 11.0.0<br />
-- CommunityToolkit.Mvvm 8.4.0<br />
-- Microsoft.Extensions.Http 8.0.1<br />
-- ini-parser-netstandard 2.5.2<br />
-- SharpCompress 0.39.0<br />
-- AnimatedImage.Avalonia 1.0.7<br />
-- ObservableCollections 3.3.3<br />
-- WindowsShortcutFactory 1.2.0<br />
+### Android
 
-<br /><br />
-## **Compiling/Developing for Desktop (Windows/Linux/mac) on VS:**<br />
-- Set Knossos.NET.Desktop as your starting project<br />
-- Right click Knossos.NET.Android -> Unload Project (or install net 10 SDK + android workload)<br />
+Install the .NET 10 SDK, Android workload, and Android SDK tools. Build and test using an emulator or a device visible to ADB.
 
-<br /><br />
-## **Compiling for Linux and Mac:**<br />
-- Right click on the Knossos.NET.Desktop project -> Publish<br />
-- Export to folder<br />
-- From there you can pick the destination environment on the list<br />
-<br /><br />
+```sh
+dotnet workload install android
+dotnet build Knossos.NET.Android/Knossos.NET.Android.csproj -c Release -p:BuildAndroid=true
+adb devices -l
+```
 
-## **Compiling for Android:**<br />
-- Download and install the .NET 10 SDK<br />
-- Open a console and run this command "dotnet workload install android" to install the Android target framework.<br />
-- On a console navigate to the solution root folder of the Knossos Project<br />
-- Run "dotnet build Knossos.NET.Android -c Release -p:BuildAndroid=true" this will create a signed apk<br />
-- If you dont want to use apk for developing, you can run directly at your phone with this command<br />
-  "dotnet run --project ./Knossos.NET.Android -c Debug -p:BuildAndroid=true"<br />
-You will need the adb deamon already running for this or it would not be able to find the device. I generally use a tool called "scrcpy" so be able to use my phone from my pc during developing, starting this toll will already start the adb deamon for you and you can compile and run directly to your phone with this command.
-<br /><br />
+The signed APK is written under `Knossos.NET.Android/bin/Release/net10.0-android/`. For native build prerequisites, see the [Android native libraries guide](Knossos.NET.Android/natives/README.md).
 
-# Custom TC Launcher Mode<br />
-![CustomLauncher](https://i.imgur.com/uCYnTvD.png)
-<br />
-<br />
-Starting from 1.3.0, Knossos.NET supports "Custom TC Mode" which can be used to provide a customized launcher for a specific Total Conversion mod. "Custom TC Mode" supports customization via an additional json file or by hard-coding the data in.<br />
-More information and examples here: https://github.com/KnossosNET/Knet-CustomTc-Mode-Example<br />
+### Regression checks
+
+```sh
+dotnet run --project tests/ModProperties.Checks/ModProperties.Checks.csproj -p:BuildAndroid=false
+```
+
+The [headless checks](tests/ModProperties.Checks/README.md) use a disposable library and cover mod workflows and layouts. Append `-- --libraries` to run the focused library and move checks.
+
+## Contributing
+
+- See [AGENTS.md](AGENTS.md) for repository layout and development conventions.
+- Use the [Futuristic UI guide](Knossos.NET/Styles/README.md) for launcher views and shared styles.
+- [Directory.Packages.props](Directory.Packages.props) tracks shared NuGet dependency versions. [VP.NET](VP.NET/) and [IonKiwi.lz4](IonKiwi.lz4/) are included in the repository.
+
+Knossos.NET is distributed under the [GNU General Public License](LICENSE).

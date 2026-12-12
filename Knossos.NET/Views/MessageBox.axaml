@@ -2,17 +2,15 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     x:Class="Knossos.NET.Views.MessageBox"
+    Classes="Futuristic"
     HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
 
-    <Border x:Name="CardBorder"
+    <Border x:Name="CardBorder" Classes="surface"
             HorizontalAlignment="Center" VerticalAlignment="Center"
             MaxWidth="520" Margin="12"
-            CornerRadius="12" BorderThickness="1"
-            BorderBrush="{StaticResource BackgroundColorTertiary}"
-            Background="{StaticResource BackgroundColorPrimary}"
             BoxShadow="0 8 24 0 #60000000">
         <Grid RowDefinitions="Auto,*,Auto" Margin="16">
-            <TextBlock x:Name="TitleText" Classes="h1" FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap"/>
+            <TextBlock x:Name="TitleText" Classes="heading" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap"/>
             <ScrollViewer Grid.Row="1" MaxHeight="600" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Spacing="14">
                     <TextBlock x:Name="BodyText" TextWrapping="Wrap"/>

@@ -1,7 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.Settings;
 using System;
 using System.Collections.Generic;
 using System.IO;

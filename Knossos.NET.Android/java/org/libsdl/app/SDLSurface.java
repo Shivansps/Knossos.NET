@@ -24,6 +24,7 @@ import android.view.WindowInsets;
 import android.view.WindowManager;
 
 import android.view.ScaleGestureDetector;
+import androidx.annotation.NonNull;
 
 /**
     SDLSurface. This is what we draw on, so we need to know when it's created
@@ -202,7 +203,7 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
 
     // Window inset
     @Override
-    public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+    public @NonNull WindowInsets onApplyWindowInsets(@NonNull View v, @NonNull WindowInsets insets) {
         if (Build.VERSION.SDK_INT >= 30 /* Android 11 (R) */) {
             Insets combined = insets.getInsets(WindowInsets.Type.systemBars() |
                                                WindowInsets.Type.systemGestures() |

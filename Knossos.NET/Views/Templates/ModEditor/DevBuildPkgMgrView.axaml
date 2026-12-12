@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Knossos.NET.ViewModels.Templates.ModEditor"
+             x:Class="Knossos.NET.Views.Templates.ModEditor.DevBuildPkgMgrView" x:DataType="vm:DevBuildPkgMgrViewModel">
+  <Grid RowDefinitions="Auto,*" RowSpacing="8">
+    <WrapPanel>
+      <Button Content="Add package" Margin="0,0,6,4">
+        <Button.Flyout>
+          <Flyout>
+            <StackPanel Classes="Futuristic" Width="260" Spacing="6">
+              <TextBox Classes="editorField" Text="{Binding NewPackageName}" Watermark="Package name" AutomationProperties.Name="Package name"/>
+              <TextBlock Classes="muted" Text="{Binding NewPackageFolder, StringFormat='Folder: {0}'}" TextWrapping="Wrap"/>
+              <Button Command="{Binding CreatePackage}" Classes="accent" Content="Create package"/>
+            </StackPanel>
+          </Flyout>
+        </Button.Flyout>
+      </Button>
+    </WrapPanel>
+    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl ItemsSource="{Binding EditorPackageItems}" Margin="0,0,8,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border BorderBrush="{DynamicResource FuturisticBorder}" BorderThickness="1" CornerRadius="4"
+                    Background="{DynamicResource FuturisticBackground}" Padding="10" Margin="0,0,0,8">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="heading" Text="{Binding Package.name}" TextWrapping="Wrap"/>
+                <WrapPanel>
+                  <ComboBox ItemsSource="{Binding Os}" SelectedIndex="{Binding PackageOsIndex}" Margin="0,0,5,4" AutomationProperties.Name="Operating system"/>
+                  <ComboBox ItemsSource="{Binding Arch}" SelectedIndex="{Binding PackageArchIndex}" Margin="0,0,5,4" AutomationProperties.Name="Architecture"/>
+                  <Button Command="{Binding OpenPackageFolder}" Margin="0,0,5,4" Content="Open folder"/>
+                  <Button Command="{Binding AddExecutable}" Margin="0,0,5,4" Content="Add executable"/>
+                  <Button Content="Notes" Margin="0,0,5,4">
+                    <Button.Flyout>
+                      <Flyout><TextBox Width="280" MinHeight="110" AcceptsReturn="True" TextWrapping="Wrap" Text="{Binding PackageNotes}" AutomationProperties.Name="Package notes"/></Flyout>
+                    </Button.Flyout>
+                  </Button>
+                  <Button Command="{Binding DeletePkg}" Classes="danger" Content="Delete package" Margin="0,0,0,4"/>
+                </WrapPanel>
+                <ItemsControl ItemsSource="{Binding Executables}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border BorderBrush="{DynamicResource FuturisticBorder}" BorderThickness="0,1,0,0" Padding="0,8,0,4">
+                        <StackPanel Spacing="5">
+                          <TextBlock Text="{Binding File}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding File}"/>
+                          <WrapPanel>
+                            <ComboBox SelectedIndex="{Binding LabelSelectedIndex}" ItemsSource="{Binding Labels}" Margin="0,0,5,4" AutomationProperties.Name="Executable type"/>
+                            <Button Command="{Binding ChangeExecutable}" Margin="0,0,5,4" Content="Change executable"/>
+                            <Button Command="{Binding DeleteExecutable}" Classes="danger" Margin="0,0,0,4" Content="Remove"/>
+                          </WrapPanel>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

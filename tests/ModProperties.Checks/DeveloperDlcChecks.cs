@@ -5,10 +5,13 @@ using Avalonia.Headless;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Knossos.NET;
-using Knossos.NET.Classes;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Fso;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.NebulaApi;
 using Knossos.NET.ViewModels;
 using Knossos.NET.Views;
+using Knossos.NET.ViewModels.Templates.ModEditor;
+using Knossos.NET.Views.Templates.ModEditor;
 using System.Reflection;
 using System.Text.Json;
 using Knet = Knossos.NET.Knossos;
@@ -21,7 +24,7 @@ static partial class Program
         var settings = Knet.globalSettings;
         var libraries = settings.libraryPaths;
         settings.libraryPaths = new() { output };
-        var helper = typeof(Mod).Assembly.GetType("Knossos.NET.Classes.DeveloperDlc")!;
+        var helper = typeof(Mod).Assembly.GetType("Knossos.NET.Classes.ModEditor.DeveloperDlc")!;
         var dlc = (Mod)helper.GetMethod("Create", internals)!.Invoke(null,
             new object[] { output, "test-voices", "Test Voices", "1.0.0", "test-tc" })!;
         Check(dlc.type == ModType.dlc && dlc.devMode && dlc.isPrivate &&
@@ -220,7 +223,7 @@ static partial class Program
             Versions()[0].SelectedItem = "Any";
             Pump(Task.Delay(450));
 
-            var matcher = typeof(Mod).Assembly.GetType("Knossos.NET.Classes.DlcVersionConstraint")!
+            var matcher = typeof(Mod).Assembly.GetType("Knossos.NET.Classes.ModEditor.DlcVersionConstraint")!
                 .GetMethod("Matches", internals)!;
             bool Matches(string expression, string version) =>
                 (bool)matcher.Invoke(null, new object[] { expression, version })!;
@@ -244,11 +247,11 @@ static partial class Program
     static void CheckDlcBootstrap(string output, Mod dlc, Mod target)
     {
         var assembly = typeof(Mod).Assembly;
-        var launchType = assembly.GetType("Knossos.NET.Classes.FsoModLaunch")!;
+        var launchType = assembly.GetType("Knossos.NET.Classes.Fso.FsoModLaunch")!;
         var launch = launchType.GetMethod("Create")!.Invoke(null, new object[] { target, new List<Mod>(), false })!;
         launch = launchType.GetMethod("WithDeveloperDlc", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(launch, new[] { target, dlc })!;
-        var run = assembly.GetType("Knossos.NET.Classes.FsoBootstrap")!
+        var run = assembly.GetType("Knossos.NET.Classes.Fso.FsoBootstrap")!
             .GetMethod("RunDeveloperDlcAsync", BindingFlags.Static | BindingFlags.NonPublic)!;
         var workingFolder = (string)launchType.GetProperty("WorkingFolder")!.GetValue(launch)!;
         var report = Path.Combine(workingFolder, CapturedArgumentsFile);

@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using System.Threading;
 using VP.NET;
 
-namespace Knossos.NET.ViewModels
+namespace Knossos.NET.ViewModels.Templates.Tasks
 {
     public partial class TaskItemViewModel : ViewModelBase
     {

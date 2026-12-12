@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
-using Knossos.NET.Classes;
+using Knossos.NET.Classes.Helpers;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -28,14 +28,16 @@ namespace Knossos.NET.Controls
     /// For APNG/ANI a single WriteableBitmap is allocated once and re-written every frame.
     /// 
     /// Usage in XAML:
-    ///   xmlns:c="using:VP.NET.GUI.Controls"
-    ///   <c:AnimatedImage Path="avares://MyApp/Assets/anim.ani" Playing="True" />
-    ///   <c:AnimatedImage Stream="{Binding MyStream}" Extension="{Binding ImageExt}" Playing="True" />
-    ///   <c:AnimatedImage Path="C:/foo/cool.apng" />
-    ///   <c:AnimatedImage Path="C:/foo/photo.jpg" />            <!-- static -->
-    ///   <c:AnimatedImage Frames="{Binding MyBitmaps}"
+    /// <code>
+    ///   xmlns:c="using:Knossos.NET.Controls"
+    ///   &lt;c:AnimatedImage Path="avares://MyApp/Assets/anim.ani" Playing="True" /&gt;
+    ///   &lt;c:AnimatedImage Stream="{Binding MyStream}" Extension="{Binding ImageExt}" Playing="True" /&gt;
+    ///   &lt;c:AnimatedImage Path="C:/foo/cool.apng" /&gt;
+    ///   &lt;c:AnimatedImage Path="C:/foo/photo.jpg" /&gt;            &lt;!-- static --&gt;
+    ///   &lt;c:AnimatedImage Frames="{Binding MyBitmaps}"
     ///                    FrameDelays="{Binding MyDelays}"
-    ///                    DefaultFrameDelay="120" />
+    ///                    DefaultFrameDelay="120" /&gt;
+    /// </code>
     /// </summary>
     public class AnimatedImage : Image
     {

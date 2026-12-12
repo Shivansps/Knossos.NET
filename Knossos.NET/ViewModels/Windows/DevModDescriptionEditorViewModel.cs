@@ -1,5 +1,6 @@
 ﻿using Avalonia.Controls;
-using BBcodes;
+using Knossos.NET.Classes.ThirdParty;
+using Knossos.NET.ViewModels.Templates.ModEditor;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 

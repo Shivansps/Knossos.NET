@@ -1,5 +1,9 @@
 ﻿using Avalonia.Threading;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Helpers;
+using Knossos.NET.Classes.ModEditor;
+using Knossos.NET.Classes.Mods;
+using Knossos.NET.Classes.Settings;
+using Knossos.NET.Classes.Tasks;
 using Knossos.NET.Views;
 using System;
 using System.Collections.Generic;
@@ -8,12 +12,11 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using System.Threading;
-using Knossos.NET.Classes;
 using VP.NET;
 using Avalonia.Media;
 using System.Text.RegularExpressions;
 
-namespace Knossos.NET.ViewModels
+namespace Knossos.NET.ViewModels.Templates.Tasks
 {
     public partial class TaskItemViewModel : ViewModelBase
     {

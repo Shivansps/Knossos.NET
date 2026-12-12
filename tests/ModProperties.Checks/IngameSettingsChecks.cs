@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.VisualTree;
-using Knossos.NET.Models;
+using Knossos.NET.Classes.Mods;
 using Knossos.NET.ViewModels;
 using Knossos.NET.Views;
 using System.Text;

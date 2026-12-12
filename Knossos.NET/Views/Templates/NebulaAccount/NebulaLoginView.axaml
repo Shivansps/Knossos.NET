@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Knossos.NET.Views.Templates.NebulaAccount.NebulaLoginView"    
+	         xmlns:v="using:Knossos.NET.Views"
+			 xmlns:vm="using:Knossos.NET.ViewModels.Templates.NebulaAccount"
+			 x:DataType="vm:NebulaLoginViewModel">
+	<Design.DataContext>
+		<vm:NebulaLoginViewModel/>
+	</Design.DataContext>
+
+	<ScrollViewer Background="Transparent">
+		<StackPanel Background="Transparent" HorizontalAlignment="Center" Name="MainPanel">
+			<Label Content="{Binding Title}" HorizontalContentAlignment="Center" FontWeight="Black" FontSize="24"/>
+			<TextBox Text="{Binding UserName}" Watermark="Username" Width="300" Margin="5"></TextBox>
+			<TextBox Text="{Binding UserPass}" Watermark="Password" PasswordChar="*" Width="300" Margin="5"></TextBox>
+			<TextBox IsVisible="{Binding RegisterNewUser}" Text="{Binding UserEmail}" Watermark="Email" Width="300" Margin="5"></TextBox>
+			<Label IsVisible="{Binding UserLoggedIn}" HorizontalAlignment="Center" Foreground="Green" FontSize="14">Logged In!</Label>
+			<Button IsVisible="{Binding UserLoggedIn}" Margin="0,3,0,0" Command="{Binding LogOff}" Classes="Cancel" HorizontalAlignment="Center">Logout</Button>
+			<WrapPanel HorizontalAlignment="Center" IsVisible="{Binding !UserLoggedIn}">
+				<Button IsVisible="{Binding !RegisterNewUser}" Width="135" Command="{Binding LogIn}" Margin="5" Classes="Accept">Login</Button>
+				<Button IsVisible="{Binding !RegisterNewUser}" Width="135" Command="{Binding Reset}" Margin="5" Classes="Secondary">Reset Password</Button>
+				<Button IsVisible="{Binding !RegisterNewUser}" Width="135" Command="{Binding SwitchToRegister}" Margin="5" Classes="Settings">Create new user</Button>
+				<Button IsVisible="{Binding RegisterNewUser}" Width="135" Command="{Binding SwitchToLogin}" Margin="5" Classes="Cancel">Cancel</Button>
+				<Button IsVisible="{Binding RegisterNewUser}" Width="135" Command="{Binding Register}" Margin="5" Classes="Accept">Register</Button>
+			</WrapPanel>
+			<Grid HorizontalAlignment="Center" ColumnDefinitions="Auto, Auto" RowDefinitions="Auto,*">
+				<Label HorizontalAlignment="Center" Grid.Row="0" Grid.Column="0" IsVisible="{Binding UserLoggedIn}" Margin="20" FontSize="20">Mods IDs you have write access to</Label>
+				<ListBox MaxHeight="700" Grid.Row="1" Margin="5" Grid.Column="0" Background="Transparent" IsVisible="{Binding UserLoggedIn}" ItemsSource="{Binding EditableIDs}"></ListBox>
+				<Label HorizontalAlignment="Center" Grid.Row="0" Grid.Column="1" IsVisible="{Binding UserLoggedIn}" Margin="20" FontSize="20">Private mods you have access to</Label>
+				<StackPanel Grid.Row="1" Grid.Column="1" IsVisible="{Binding UserLoggedIn}">
+					<ListBox MaxHeight="700" Margin="5" Background="Transparent" ItemsSource="{Binding PrivateMods}"/>
+					<Button Command="{Binding Install}" HorizontalAlignment="Center" Classes="Accept" Margin="5">Install Selected</Button>
+				</StackPanel>
+			</Grid>
+		</StackPanel>
+	</ScrollViewer>
+</UserControl>

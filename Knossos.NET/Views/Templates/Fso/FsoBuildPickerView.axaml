@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Knossos.NET.Views.Templates.Fso.FsoBuildPickerView"
+	         xmlns:v="using:Knossos.NET.Views"
+			 xmlns:vm="using:Knossos.NET.ViewModels.Templates.Fso"
+			 x:DataType="vm:FsoBuildPickerViewModel">
+	
+	<Design.DataContext>
+		<vm:FsoBuildPickerViewModel/>
+	</Design.DataContext>
+	
+	<StackPanel>
+		<WrapPanel Margin="5">
+			<CheckBox IsChecked="{Binding HideRC}" Foreground="{StaticResource SecondaryColorMouseOver}" FontWeight="Bold" Margin="0,0,10,4">Hide RC builds</CheckBox>
+			<CheckBox IsChecked="{Binding HideNightly}" Foreground="{StaticResource TertiaryColor}" FontWeight="Bold" Margin="0,0,10,4">Hide Nightly builds</CheckBox>
+			<CheckBox IsChecked="{Binding HideCustom}" Foreground="{StaticResource PrimaryColorMouseOver}" FontWeight="Bold" Margin="0,0,10,4">Hide Custom builds</CheckBox>
+			<Button Command="{Binding OpenFileCommand}" Classes="Quaternary" Margin="0,0,0,4">Browse</Button>
+		</WrapPanel>
+		<ComboBox ItemsSource="{Binding BuildItems}" SelectedIndex="{Binding BuildSelectedIndex}" Margin="5" HorizontalAlignment="Stretch">
+			<ComboBox.ItemsPanel>
+				<ItemsPanelTemplate>
+					<StackPanel />
+				</ItemsPanelTemplate>
+			</ComboBox.ItemsPanel>
+		</ComboBox>
+	</StackPanel>
+</UserControl>

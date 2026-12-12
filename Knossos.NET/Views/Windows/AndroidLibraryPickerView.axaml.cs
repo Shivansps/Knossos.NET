@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Knossos.NET.Classes;
+using Knossos.NET.Classes.Helpers;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 

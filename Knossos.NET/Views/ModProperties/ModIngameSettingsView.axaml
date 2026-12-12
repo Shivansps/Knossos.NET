@@ -1,5 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:vm="using:Knossos.NET.ViewModels" xmlns:fso="using:Knossos.NET.Classes" xmlns:views="using:Knossos.NET.Views"
+    xmlns:vm="using:Knossos.NET.ViewModels" xmlns:fso="using:Knossos.NET.Classes.Fso" xmlns:views="using:Knossos.NET.Views"
     x:Class="Knossos.NET.Views.ModIngameSettingsView" x:DataType="vm:ModIngameSettingsViewModel">
   <UserControl.Styles>
     <Style Selector="ComboBox, NumericUpDown">

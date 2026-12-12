@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Knossos.NET.ViewModels.Templates.ModEditor"
+             x:Class="Knossos.NET.Views.Templates.ModEditor.DevDlcPackagesView" x:DataType="vm:DevDlcPackagesViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="12" Margin="0,0,8,0">
+      <TextBlock Text="This DLC needs a single required core package." IsVisible="{Binding !HasCore}" TextWrapping="Wrap"/>
+      <Border Classes="surface" Padding="10" IsVisible="{Binding HasCore}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="heading" Text="core"/>
+          <WrapPanel>
+            <Button Command="{Binding OpenCoreFolder}" Content="Open package folder" Margin="0,0,8,0"/>
+            <CheckBox IsChecked="{Binding PackAsVp}" Content="Pack as VP"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+      <StackPanel Spacing="6" IsVisible="{Binding HasCore}">
+        <TextBlock Classes="heading" Text="Compatible targets"/>
+        <TextBlock Classes="muted" Text="With no targets, the parent TC and all its mods are compatible. Choose Any to match every version of a target." TextWrapping="Wrap"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <ComboBox ItemsSource="{Binding AddableTargets}" SelectionChanged="OnCompatibleTargetChanged"
+                    HorizontalAlignment="Stretch" PlaceholderText="Choose a mod or TC" AutomationProperties.Name="Compatible target"/>
+          <Button Grid.Column="1" Command="{Binding AddTarget}" Content="Add target"/>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Targets}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:DevDlcPackagesViewModel+TargetRule">
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,4">
+                <TextBlock Text="{Binding Id}" Margin="0,7,0,0" TextTrimming="CharacterEllipsis"/>
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <ItemsControl ItemsSource="{Binding Comparisons}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:DevDlcPackagesViewModel+TargetRule+VersionComparison">
+                        <Grid ColumnDefinitions="Auto,*,32" ColumnSpacing="6" Margin="0,0,0,4">
+                          <ComboBox SelectedValue="{Binding SelectedOperator, Mode=TwoWay}"
+                                    SelectedValueBinding="{ReflectionBinding Content}" AutomationProperties.Name="DLC version comparison">
+                            <ComboBoxItem ToolTip.Tip="Exact version">==</ComboBoxItem>
+                            <ComboBoxItem ToolTip.Tip="At least this version">&gt;=</ComboBoxItem>
+                            <ComboBoxItem ToolTip.Tip="Same major and minor version, at least this patch">~</ComboBoxItem>
+                            <ComboBoxItem ToolTip.Tip="At most this version">&lt;=</ComboBoxItem>
+                            <ComboBoxItem ToolTip.Tip="Newer than this version">&gt;</ComboBoxItem>
+                            <ComboBoxItem ToolTip.Tip="Older than this version">&lt;</ComboBoxItem>
+                          </ComboBox>
+                          <ComboBox Grid.Column="1" MinWidth="100" MaxWidth="190" ItemsSource="{Binding Versions}"
+                                    SelectedItem="{Binding SelectedVersion, Mode=TwoWay}" PlaceholderText="Version"
+                                    AutomationProperties.Name="DLC target version"/>
+                          <Button Grid.Column="2" IsVisible="{Binding CanRemove}" Command="{Binding RemoveComparison}"
+                                  Content="×" AutomationProperties.Name="Remove comparison" ToolTip.Tip="Remove comparison"/>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Button IsVisible="{Binding CanAddComparison}" Command="{Binding AddComparison}" Content="Add comparison"/>
+                  <TextBlock IsVisible="{Binding InvalidRequirement}" Foreground="#FF9898" MaxWidth="250"
+                             Text="Choose valid versions or shorten the condition." TextWrapping="Wrap"/>
+                </StackPanel>
+                <Button Grid.Column="2" VerticalAlignment="Top" Command="{Binding Remove}" Content="Remove"/>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+      <StackPanel Spacing="6" IsVisible="{Binding HasCore}">
+        <TextBlock Classes="heading" Text="Local test target"/>
+        <TextBlock Classes="muted" Text="Choose the installed version to launch with this DLC. Mod Default inherits that target’s FSO build." TextWrapping="Wrap"/>
+        <ComboBox ItemsSource="{Binding TestTargets}" SelectedItem="{Binding SelectedTestTarget, Mode=OneWay}" SelectionChanged="OnTestTargetChanged"
+                  HorizontalAlignment="Stretch" PlaceholderText="Choose an installed target version" AutomationProperties.Name="Local test target"/>
+        <TextBlock IsVisible="{Binding TargetSaveFailed}" Foreground="#FF9898" Text="Could not save the local test target."/>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

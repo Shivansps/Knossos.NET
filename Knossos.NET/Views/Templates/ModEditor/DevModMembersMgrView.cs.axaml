@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Knossos.NET.ViewModels.Templates.ModEditor"
+             x:Class="Knossos.NET.Views.Templates.ModEditor.DevModMembersMgrView" x:DataType="vm:DevModMembersMgrViewModel">
+  <Grid RowDefinitions="Auto,*" RowSpacing="8">
+    <WrapPanel IsVisible="{Binding !Loading}" IsEnabled="{Binding ButtonsEnabled}">
+      <Button Command="{Binding NewMember}" Content="Add member" Margin="0,0,6,4"/>
+      <Button Command="{Binding Save}" Classes="accent" Content="Save changes" Margin="0,0,0,4"/>
+    </WrapPanel>
+    <ProgressBar Grid.Row="1" IsVisible="{Binding Loading}" IsIndeterminate="True" VerticalAlignment="Top"
+                 AutomationProperties.Name="Loading members"/>
+    <ListBox Grid.Row="1" IsVisible="{Binding !Loading}" IsEnabled="{Binding ButtonsEnabled}" ItemsSource="{Binding MemberItems}"
+             Background="{DynamicResource FuturisticBackground}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <Grid ColumnDefinitions="*,150,Auto" ColumnSpacing="6" Margin="4">
+            <TextBlock IsVisible="{Binding !IsEnabled}" Text="{Binding ModMember.user}" ToolTip.Tip="Your own permissions"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            <TextBox Classes="editorField" IsReadOnly="{Binding IsReadOnly}" IsVisible="{Binding IsEnabled}"
+                     Text="{Binding ModMember.user}" Watermark="Nebula username" AutomationProperties.Name="Nebula username"/>
+            <ComboBox Grid.Column="1" IsEnabled="{Binding IsEnabled}" HorizontalAlignment="Stretch"
+                      SelectedIndex="{Binding RoleIndex}" ItemsSource="{Binding RoleItems}" AutomationProperties.Name="User role"/>
+            <Button Grid.Column="2" IsEnabled="{Binding IsEnabled}" Command="{Binding Delete}"
+                    Classes="danger" Content="Remove"/>
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock Grid.Row="1" IsVisible="{Binding ShowLoginError}" Classes="muted" TextWrapping="Wrap" Margin="12"
+               Text="Sign in to Nebula to manage this project's team."/>
+  </Grid>
+</UserControl>
