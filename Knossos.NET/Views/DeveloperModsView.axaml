@@ -26,7 +26,7 @@
               <TextBlock Classes="heading" FontSize="21" VerticalAlignment="Center" Text="Projects"/>
               <Button Grid.Column="1" Classes="accent" Command="{Binding CreateMod}" Content="New mod"/>
             </Grid>
-            <TextBox Grid.Row="1" Classes="editorField" Text="{Binding SearchText}" Watermark="Search by name or ID"
+            <TextBox Grid.Row="1" Classes="editorField" Text="{Binding SearchText}" PlaceholderText="Search by name or ID"
                      AutomationProperties.Name="Search projects"/>
             <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="6">
               <ComboBox ItemsSource="{Binding FilterOptions}" SelectedIndex="{Binding FilterIndex}"

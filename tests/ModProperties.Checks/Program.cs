@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Media.Imaging;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Markup.Xaml.Styling;
@@ -230,7 +231,7 @@ static partial class Program
         Check(container != null && !container.IsExpanded, "rendered dependency containers are collapsed by default");
         var row = page.GetVisualDescendants().OfType<ModPackageRowView>().First(v => ReferenceEquals(v.DataContext, music));
         Check(row.Bounds.Height <= 40 && !music.IsDetailsExpanded, "collapsed package rows use only a checkbox and name line");
-        window.CaptureRenderedFrame()!.Save(Path.Combine(output, "compact-desktop.png"));
+        window.CaptureRenderedFrame()!.Save(Path.Combine(output, "compact-desktop.png"), PngBitmapEncoderOptions.Default);
         music.IsDetailsExpanded = true; Pump();
         Check(row.Bounds.Height > 40, "package descriptions and status can be expanded on demand");
         music.IsDetailsExpanded = false;
@@ -238,9 +239,9 @@ static partial class Program
         Check(assets.IsExpanded, "expansion changes in the control persist in its view model");
         voices.IsSelected = true; Pump(model.CurrentLoad);
         Check(ReferenceEquals(tree.ContainerFromItem(assets), container) && container.IsExpanded, "adding another dependency preserves the rendered expanded container");
-        window.CaptureRenderedFrame()!.Save(Path.Combine(output, "compact-expanded.png"));
+        window.CaptureRenderedFrame()!.Save(Path.Combine(output, "compact-expanded.png"), PngBitmapEncoderOptions.Default);
         window.Width = 390; window.Height = 844; Pump();
-        window.CaptureRenderedFrame()!.Save(Path.Combine(output, "compact-mobile.png"));
+        window.CaptureRenderedFrame()!.Save(Path.Combine(output, "compact-mobile.png"), PngBitmapEncoderOptions.Default);
         Check(page.FindControl<Grid>("PageLayout")!.Bounds.Width <= page.Bounds.Width, "compact package rows fit the phone viewport");
         window.Close();
     }
@@ -819,11 +820,11 @@ static partial class Program
         model.Versions.Developer = false; Pump(model.Versions.CurrentLoad);
         Check(model.Versions.IsPrivate && model.Versions.VisibilityLabel.Contains("Private"), "private version is identified explicitly");
         var page = view.GetVisualDescendants().OfType<ModVersionsView>().Single();
-        window.CaptureRenderedFrame()!.Save(Path.Combine(output, "versions-desktop.png"));
+        window.CaptureRenderedFrame()!.Save(Path.Combine(output, "versions-desktop.png"), PngBitmapEncoderOptions.Default);
         Check(Grid.GetColumn(page.FindControl<Border>("DependencyPanel")!) == 1, "desktop layout places dependency panel beside mod packages");
         Check(page.FindControl<Grid>("PackagePanels")!.Bounds.Height > 400, "package lists use the available window height");
         window.Width = 390; window.Height = 844; Pump();
-        window.CaptureRenderedFrame()!.Save(Path.Combine(output, "versions-mobile.png"));
+        window.CaptureRenderedFrame()!.Save(Path.Combine(output, "versions-mobile.png"), PngBitmapEncoderOptions.Default);
         Check(Grid.GetRow(page.FindControl<Border>("DependencyPanel")!) == 1, "phone layout stacks dependency panel below mod packages");
         Check(page.FindControl<Grid>("PageLayout")!.Bounds.Width <= page.Bounds.Width, "phone content stays inside available width");
         window.Width = 340; Pump();

@@ -94,7 +94,7 @@
                   </Button>
                   <Button Content="Cancel" Command="{Binding CloseModalCommand}" Margin="0,0,0,8"/>
                 </WrapPanel>
-                <TextBox IsVisible="{Binding IsReportModal}" Text="{Binding ReportReason}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="160" MaxLength="4000" Watermark="Describe the problem…" IsEnabled="{Binding !IsSubmitting}"/>
+                <TextBox IsVisible="{Binding IsReportModal}" Text="{Binding ReportReason}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="160" MaxLength="4000" PlaceholderText="Describe the problem…" IsEnabled="{Binding !IsSubmitting}"/>
               </StackPanel>
             </ScrollViewer>
             <TextBlock Grid.Row="1" Text="{Binding ModalText}" IsVisible="{Binding IsVideoModal}" TextWrapping="Wrap" Classes="muted" Margin="0,16,0,0"/>

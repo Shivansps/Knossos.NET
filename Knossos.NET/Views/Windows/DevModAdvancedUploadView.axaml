@@ -1,4 +1,5 @@
-<KnossosWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+<views:KnossosWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:views="using:Knossos.NET.Views"
                xmlns:vm="using:Knossos.NET.ViewModels"
                x:Class="Knossos.NET.Views.DevModAdvancedUploadView" x:DataType="vm:DevModAdvancedUploadViewModel"
                Classes="Futuristic EditorWorkspace" Title="{Binding Title}" Icon="/Assets/knossos-icon.ico"
@@ -49,4 +50,4 @@
               Command="{Binding UploadMod}" Content="Upload to Nebula"/>
     </Grid>
   </Grid>
-</KnossosWindow>
+</views:KnossosWindow>

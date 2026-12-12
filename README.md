@@ -52,33 +52,37 @@ You can copy a ready-to-use command from the mod's launch options. When launch a
 
 ## Build from source
 
+Desktop and Android use Avalonia 12 and require the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Building in Visual Studio requires [Visual Studio 2026](https://learn.microsoft.com/dotnet/core/porting/versioning-sdk-msbuild-vs) with the .NET desktop development workload for Desktop. Desktop release packages are self-contained. See the [.NET 10 supported operating systems](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md) and [Avalonia platform support](https://docs.avaloniaui.net/docs/supported-platforms).
+
 ### Desktop
 
-Desktop targets .NET 6. Build the Desktop project directly when working without the Android workload.
+In Visual Studio, open [Knossos.NET.Desktop.slnf](Knossos.NET.Desktop.slnf). Desktop is the default startup project and the Android project stays unloaded. The Android workload is only needed for Android development.
 
 ```sh
-dotnet build Knossos.NET.Desktop/Knossos.NET.Desktop.csproj -p:BuildAndroid=false
-dotnet run --project Knossos.NET.Desktop/Knossos.NET.Desktop.csproj -p:BuildAndroid=false
+dotnet build Knossos.NET.Desktop.slnf
+dotnet run --project Knossos.NET.Desktop/Knossos.NET.Desktop.csproj
 ```
 
-In Visual Studio, use `Knossos.NET.Desktop` as the startup project. Use **Publish → Folder** to select a supported Windows, Linux, or macOS target.
+Use **Publish → Folder** in Visual Studio to select a Windows, Linux, or macOS target.
 
 ### Android
 
-Install the .NET 10 SDK, Android workload, and Android SDK tools. Build and test using an emulator or a device visible to ADB.
+Install the .NET Android workload and Android SDK tools. In Visual Studio, open [Knossos.NET.slnx](Knossos.NET.slnx) and set `Knossos.NET.Android` as the startup project. Use an emulator or a device visible to ADB for testing.
 
 ```sh
 dotnet workload install android
-dotnet build Knossos.NET.Android/Knossos.NET.Android.csproj -c Release -p:BuildAndroid=true
+dotnet build Knossos.NET.Android/Knossos.NET.Android.csproj -c Release
 adb devices -l
 ```
 
 The signed APK is written under `Knossos.NET.Android/bin/Release/net10.0-android/`. For native build prerequisites, see the [Android native libraries guide](Knossos.NET.Android/natives/README.md).
 
+Avalonia supplies SkiaSharp for both Desktop and Android. Android's SkiaSharp libraries must support [16 KB memory pages](https://developer.android.com/guide/practices/page-sizes).
+
 ### Regression checks
 
 ```sh
-dotnet run --project tests/ModProperties.Checks/ModProperties.Checks.csproj -p:BuildAndroid=false
+dotnet run --project tests/ModProperties.Checks/ModProperties.Checks.csproj
 ```
 
 The [headless checks](tests/ModProperties.Checks/README.md) use a disposable library and cover mod workflows and layouts. Append `-- --libraries` to run the focused library and move checks.

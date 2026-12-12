@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=$_NAME
-Comment=A multi platform launcher for FreeSpace Open using .NET 6.0 and AvaloniaUI
+Comment=A cross-platform launcher for FreeSpace Open using .NET 10 and Avalonia 12
 Icon=$_ID
 Exec=$_NAME
 Categories=Game;

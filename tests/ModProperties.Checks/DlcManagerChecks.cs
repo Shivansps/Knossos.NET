@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Media.Imaging;
 using Avalonia.Headless;
 using Avalonia.VisualTree;
 using Knossos.NET.Classes.Mods;
@@ -183,7 +184,7 @@ static partial class Program
                 && oldTarget.modSettings.EnabledDlcs?["ManagerDlc"] == "1.9.0"
                 && File.Exists(Path.Combine(firstPath, "mod.json")),
                 "updating an enabled DLC changes only this target version and preserves the shared older download");
-            using (var frame = window.CaptureRenderedFrame()) frame?.Save(Path.Combine(output, "dlc-manager.png"));
+            using (var frame = window.CaptureRenderedFrame()) frame?.Save(Path.Combine(output, "dlc-manager.png"), PngBitmapEncoderOptions.Default);
 
             var helper = typeof(Knet).Assembly.GetType("Knossos.NET.Classes.ModEditor.DeveloperDlc")!;
             var getEnabled = helper.GetMethod("GetEnabledForLaunch", staticPrivate)!;

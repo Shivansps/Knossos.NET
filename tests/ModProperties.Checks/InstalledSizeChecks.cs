@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Media.Imaging;
 using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -60,7 +61,7 @@ static partial class Program
             Check(value.Text == KnUtils.FormatBytes(knownBytes) + " +" && ColorOfValue() == Color.Parse("#FFD477"),
                 "a mixed plan includes the missing dependency's known size and shows the lower bound in yellow");
             using (var image = window.CaptureRenderedFrame())
-                image?.Save(Path.Combine(output, "installed-size-partial.png"));
+                image?.Save(Path.Combine(output, "installed-size-partial.png"), PngBitmapEncoderOptions.Default);
 
             musicSelection.IsSelected = false;
             Pump();

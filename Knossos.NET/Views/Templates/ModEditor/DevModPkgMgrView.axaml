@@ -7,7 +7,7 @@
         <Button.Flyout>
           <Flyout>
             <StackPanel Classes="Futuristic" Width="260" Spacing="6">
-              <TextBox Classes="editorField" Text="{Binding NewPackageName}" Watermark="Package name" AutomationProperties.Name="Package name"/>
+              <TextBox Classes="editorField" Text="{Binding NewPackageName}" PlaceholderText="Package name" AutomationProperties.Name="Package name"/>
               <TextBlock Classes="muted" Text="{Binding NewPackageFolder, StringFormat='Folder: {0}'}" TextWrapping="Wrap"/>
               <Button Command="{Binding CreatePackage}" Classes="accent" Content="Create package"/>
             </StackPanel>

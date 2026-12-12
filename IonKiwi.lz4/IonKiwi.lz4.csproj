@@ -1,13 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup Condition="'$(BuildAndroid)' == 'true'">
-    <TargetFrameworks>net10.0-android</TargetFrameworks>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(BuildAndroid)' != 'true'">
-    <TargetFrameworks>net6.0</TargetFrameworks>
-  </PropertyGroup>
-	
 	<PropertyGroup>
-		<SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+		<TargetFramework>net10.0</TargetFramework>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 		<PackageId>IonKiwi.lz4.managed</PackageId>
 		<Version>1.0.7</Version>

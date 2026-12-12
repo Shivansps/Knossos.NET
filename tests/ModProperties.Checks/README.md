@@ -3,7 +3,7 @@
 Run from the repository root:
 
 ~~~powershell
-dotnet run --project tests/ModProperties.Checks/ModProperties.Checks.csproj -p:BuildAndroid=false
+dotnet run --project tests/ModProperties.Checks/ModProperties.Checks.csproj
 ~~~
 
 The headless runner checks selected-package dependency traversal, shared requirements, legacy duplicate filtering, developer activation, normal package removal, clean reinstall commit/rollback, cancellation, initial version selection, stale responses, internal confirmations, compression restrictions, and desktop/phone layouts. It also covers version deletion, cancellation of its confirmation, protection of development and retail installations, and closing/reopening Properties during install or verify. Running-session checks cover live progress after reopening and automatic cleanup after completion, cancellation, and failure while the window is closed.

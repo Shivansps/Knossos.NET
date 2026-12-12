@@ -16,7 +16,7 @@
             <TextBlock IsVisible="{Binding !IsEnabled}" Text="{Binding ModMember.user}" ToolTip.Tip="Your own permissions"
                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             <TextBox Classes="editorField" IsReadOnly="{Binding IsReadOnly}" IsVisible="{Binding IsEnabled}"
-                     Text="{Binding ModMember.user}" Watermark="Nebula username" AutomationProperties.Name="Nebula username"/>
+                     Text="{Binding ModMember.user}" PlaceholderText="Nebula username" AutomationProperties.Name="Nebula username"/>
             <ComboBox Grid.Column="1" IsEnabled="{Binding IsEnabled}" HorizontalAlignment="Stretch"
                       SelectedIndex="{Binding RoleIndex}" ItemsSource="{Binding RoleItems}" AutomationProperties.Name="User role"/>
             <Button Grid.Column="2" IsEnabled="{Binding IsEnabled}" Command="{Binding Delete}"

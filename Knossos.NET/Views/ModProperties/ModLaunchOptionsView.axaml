@@ -35,7 +35,7 @@
               <ComboBox ItemsSource="{Binding QuickExecutables}" SelectedItem="{Binding SelectedQuickExecutable, Mode=TwoWay}" HorizontalAlignment="Stretch"/></StackPanel>
           </WrapPanel>
           <StackPanel Spacing="5"><TextBlock Classes="muted" Text="Extra arguments for this Quick Launch only"/>
-            <TextBox Text="{Binding QuickExtraArguments, Mode=TwoWay}" Watermark="-nomovies -start_mission GD-09.fs2" TextWrapping="Wrap" MinHeight="54"/></StackPanel>
+            <TextBox Text="{Binding QuickExtraArguments, Mode=TwoWay}" PlaceholderText="-nomovies -start_mission GD-09.fs2" TextWrapping="Wrap" MinHeight="54"/></StackPanel>
           <StackPanel Spacing="5"><TextBlock Classes="muted" Text="Launcher command · copy or edit this preview"/>
             <TextBox Text="{Binding QuickLaunch, Mode=TwoWay}" TextWrapping="Wrap" MinHeight="64" FontFamily="monospace" AutomationProperties.Name="Quick Launch command"/>
             <Button Content="Copy command" Command="{Binding CopyQuickLaunchCommand}" HorizontalAlignment="Left"/>
@@ -86,7 +86,7 @@
             <CheckBox Content="Hide Custom builds" IsChecked="{Binding HideCustom, Mode=TwoWay}"/></WrapPanel>
           <StackPanel IsVisible="{Binding ShowDirectExecutable}" Spacing="7">
             <TextBlock Text="Or use a direct executable path" Classes="muted" FontSize="12"/>
-            <TextBox Text="{Binding DirectPath, Mode=TwoWay}" Watermark="Path to an FSO executable"/>
+            <TextBox Text="{Binding DirectPath, Mode=TwoWay}" PlaceholderText="Path to an FSO executable"/>
             <WrapPanel><Button Content="Browse…" Command="{Binding BrowseExecutableCommand}" Margin="0,0,10,0"/>
               <Button Content="Use this path" Command="{Binding UseDirectPathCommand}"/></WrapPanel>
           </StackPanel>
@@ -100,7 +100,7 @@
           </Grid>
         </Expander.Header>
         <StackPanel Spacing="10">
-          <TextBox Text="{Binding CmdLine, Mode=TwoWay}" TextWrapping="Wrap" MinHeight="70" FontFamily="monospace" Watermark="Additional FreeSpace Open arguments"/>
+          <TextBox Text="{Binding CmdLine, Mode=TwoWay}" TextWrapping="Wrap" MinHeight="70" FontFamily="monospace" PlaceholderText="Additional FreeSpace Open arguments"/>
           <CheckBox IsChecked="{Binding IgnoreGlobalCmd, Mode=TwoWay}"><TextBlock Text="Do not apply global settings or global command line"/></CheckBox>
           <TextBlock Text="{Binding GlobalCommandLine}" FontSize="12" Classes="muted"/>
         </StackPanel>
@@ -117,7 +117,7 @@
             <Button Content="Reload from executable" Command="{Binding RetryFlagsCommand}" IsEnabled="{Binding !IsLoadingFlags}"/></WrapPanel>
           <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoadingFlags}" Height="3"/>
           <TextBlock Text="{Binding FlagsError}" IsVisible="{Binding HasFlagsError}" Foreground="#FFBD86"/>
-          <TextBox Text="{Binding FlagSearch, Mode=TwoWay}" Watermark="Search flags, descriptions or categories" IsEnabled="{Binding !IsLoadingFlags}"/>
+          <TextBox Text="{Binding FlagSearch, Mode=TwoWay}" PlaceholderText="Search flags, descriptions or categories" IsEnabled="{Binding !IsLoadingFlags}"/>
           <TextBlock Text="Options marked Global come from your global settings. Disable global settings above to configure this mod independently." Classes="muted" FontSize="12"/>
           <ItemsControl x:Name="FlagList" ItemsSource="{Binding FlagGroups}">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>

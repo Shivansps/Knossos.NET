@@ -3,7 +3,6 @@ using Android.Content.PM;
 using Android.Views;
 using AndroidX.Core.Content;
 using AndroidX.Core.View;
-using Avalonia;
 using Avalonia.Android;
 using Avalonia.Threading;
 using Knossos.NET.Classes.Helpers;
@@ -20,18 +19,12 @@ namespace Knossos.NET.Android;
         | ConfigChanges.ScreenSize
         | ConfigChanges.UiMode,
     ScreenOrientation = ScreenOrientation.SensorLandscape)]
-public class MainActivity : AvaloniaMainActivity<App>
+public class MainActivity : AvaloniaMainActivity
 {
     private const string ApkMimeType = "application/vnd.android.package-archive";
     private static string? pendingApkInstallPath;
 
     public static MainActivity? Instance { get; private set; }
-
-    protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
-    {
-        return base.CustomizeAppBuilder(builder)
-            .WithInterFont();
-    }
 
     private void hideSystemUI()
     {
@@ -64,13 +57,20 @@ public class MainActivity : AvaloniaMainActivity<App>
         Window?.AddFlags(WindowManagerFlags.KeepScreenOn);
         //Window?.AddFlags(WindowManagerFlags.Fullscreen);
 
-        base.OnCreate(savedInstanceState);
         Instance = this;
         AndroidHelper.ShareTextAsyncFunc = ShareTextFileAndroidAsync;
         AndroidHelper.ShareFileAsyncFunc = OpenFileExternalApp;
         AndroidHelper.OpenUrlAsyncFunc = OpenExternalURLAsync;
         AndroidHelper.InstallApkAsyncFunc = InstallApkAndroidAsync;
+        base.OnCreate(savedInstanceState);
         hideSystemUI();
+    }
+
+    protected override void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+        base.OnDestroy();
     }
 
     protected override void OnResume()

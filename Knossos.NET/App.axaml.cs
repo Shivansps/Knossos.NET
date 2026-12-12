@@ -26,6 +26,7 @@ namespace Knossos.NET
         TrayIcon? trayIcon = null;
         bool trayMode = false;
         private MainWindowViewModel? mainVM = null;
+        private MainViewModel? singleViewModel;
 
         public override void Initialize()
         {
@@ -48,15 +49,27 @@ namespace Knossos.NET
                     CreateMainWindow(desktop);
                 }
             }
+            else if (ApplicationLifetime is IActivityApplicationLifetime activity)
+            {
+                activity.MainViewFactory = CreateMainView;
+            }
             else if (ApplicationLifetime is ISingleViewApplicationLifetime singleViewPlatform)
             {
-                singleViewPlatform.MainView = new MainView
-                {
-                    DataContext = new MainViewModel()
-                };
+                singleViewPlatform.MainView = CreateMainView();
             }
 
             base.OnFrameworkInitializationCompleted();
+        }
+
+        private MainView CreateMainView()
+        {
+            var view = new MainView
+            {
+                DataContext = singleViewModel ??= new MainViewModel()
+            };
+            if (CustomLauncher.IsCustomMode && CustomLauncher.MenuTaskButtonAtTheEnd)
+                view.FixMarginButtomTasks();
+            return view;
         }
 
         private void CreateMainWindow(IClassicDesktopStyleApplicationLifetime desktop)

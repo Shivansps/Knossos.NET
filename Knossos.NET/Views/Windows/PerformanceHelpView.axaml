@@ -1,4 +1,5 @@
-<KnossosWindow xmlns="https://github.com/avaloniaui"
+<views:KnossosWindow xmlns="https://github.com/avaloniaui"
+               xmlns:views="using:Knossos.NET.Views"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -17,4 +18,4 @@
 		<TextBlock Margin="10,20,20,10" TextWrapping="Wrap">If in-game performance is slow, close the game and then disable "Extra Multisample AA" and "Shadows". Note, "Extra Multisample AA" is an added, more expensive anti-aliasing step and if it is disabled then "Post-processing AA" will still be be applied. </TextBlock>
 		<TextBlock Margin="10,10,20,10" TextWrapping="Wrap">If performance remains slow the next best options to disable are "Deferred Lighting" and then "Post-processing AA".</TextBlock>
 	</StackPanel>
-</KnossosWindow>
+</views:KnossosWindow>

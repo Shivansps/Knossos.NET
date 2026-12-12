@@ -1,4 +1,6 @@
 using Avalonia;
+using TheArtOfDev.HtmlRenderer.Avalonia;
+using Avalonia.Media.Imaging;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -217,7 +219,7 @@ static partial class Program
             Check(editor.GetModList().Count == 2 && editor.ActiveVersion == main,
                 "registering the same version twice leaves one row and the active version intact");
 
-            window.CaptureRenderedFrame()!.Save(Path.Combine(output, "editor-1280x720.png"));
+            window.CaptureRenderedFrame()!.Save(Path.Combine(output, "editor-1280x720.png"), PngBitmapEncoderOptions.Default);
             TabControl EditorTabs() => view.GetVisualDescendants().OfType<DevModEditorView>().Single()
                 .GetVisualDescendants().OfType<TabControl>().Single();
             Check(EditorTabs().Items.OfType<TabItem>().All(tab => tab.FontSize == 15),
@@ -269,7 +271,7 @@ static partial class Program
                 Check(!editor.SaveFailed && ReadMetadata(main).description == description.Text,
                     "the next edit saves after a temporary write failure");
             }
-            window.CaptureRenderedFrame()!.Save(Path.Combine(output, "editor-details-1280x720.png"));
+            window.CaptureRenderedFrame()!.Save(Path.Combine(output, "editor-details-1280x720.png"), PngBitmapEncoderOptions.Default);
             EditorTabs().SelectedIndex = 2;
             Pump();
             Check(view.GetVisualDescendants().OfType<DevModPkgMgrView>().Any(v => v.IsEffectivelyVisible),
@@ -289,7 +291,7 @@ static partial class Program
             Pump(Task.Delay(450));
             Check(ReadMetadata(main).packages.Single().dependencies!.Any(dep => dep.id == engine.id),
                 "adding and choosing a dependency saves it without an explicit save");
-            window.CaptureRenderedFrame()!.Save(Path.Combine(output, "editor-packages-1280x720.png"));
+            window.CaptureRenderedFrame()!.Save(Path.Combine(output, "editor-packages-1280x720.png"), PngBitmapEncoderOptions.Default);
             EditorTabs().SelectedIndex = 3;
             Pump();
             Check(view.GetVisualDescendants().OfType<DevModFsoSettingsView>().Any(v => v.IsEffectivelyVisible),
@@ -314,7 +316,7 @@ static partial class Program
             window.Height = 900;
             Pump();
             Check(view.Bounds.Width >= 1440, "the editor expands with the desktop window");
-            window.CaptureRenderedFrame()!.Save(Path.Combine(output, "editor-1600x900.png"));
+            window.CaptureRenderedFrame()!.Save(Path.Combine(output, "editor-1600x900.png"), PngBitmapEncoderOptions.Default);
 
             projects.SelectedItem = engine;
             Pump();
@@ -394,7 +396,7 @@ static partial class Program
             Pump();
             Check(Shows(first.Tool.description) && Shows("Last updated: 2000-08-03") && !Shows(second.Tool.description),
                 "opening a tool description shows its own text and date inline");
-            host.CaptureRenderedFrame()!.Save(Path.Combine(output, "modding-tools-description.png"));
+            host.CaptureRenderedFrame()!.Save(Path.Combine(output, "modding-tools-description.png"), PngBitmapEncoderOptions.Default);
             toggles[0].IsChecked = false;
             Pump();
             Check(!Shows(first.Tool.description), "the chevron collapses the same tool description");
@@ -448,7 +450,7 @@ static partial class Program
                     .Where(view => view.IsEffectivelyVisible)
                     .All(view => view.Extent.Width <= view.Viewport.Width + 1),
                     $"{name} fits without horizontal scrolling");
-                window.CaptureRenderedFrame()!.Save(Path.Combine(output, $"editor-{name}.png"));
+                window.CaptureRenderedFrame()!.Save(Path.Combine(output, $"editor-{name}.png"), PngBitmapEncoderOptions.Default);
             }
             finally
             {
@@ -472,8 +474,9 @@ static partial class Program
         Inspect(description, "description", () =>
         {
             Check(descriptionModel.inputControl is { IsEffectivelyVisible: true, TextWrapping: Avalonia.Media.TextWrapping.Wrap }
-                && description.GetVisualDescendants().OfType<Control>().Any(control =>
-                    control.IsEffectivelyVisible && control.GetType().Name == "HtmlPanel"),
+                && description.GetVisualDescendants().OfType<HtmlPanel>().Any(preview =>
+                    preview.IsEffectivelyVisible && preview.DesiredSize.Height > 0 &&
+                    preview.Text?.Contains("Roswell Campaign", StringComparison.Ordinal) == true),
                 "Description Editor displays a wrapped text field alongside the preview");
         });
 

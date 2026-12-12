@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Media.Imaging;
 using Avalonia.Headless;
 using Avalonia.VisualTree;
 using Knossos.NET.Classes.Fso;
@@ -309,7 +310,7 @@ static partial class Program
         Check(sectionHeaders.Count == 6 && sectionHeaders.All(e => !e.IsExpanded), "desktop initially shows only the six collapsed section headers");
         Check(sectionHeaders.All(e => e.Header is Grid header && header.GetVisualDescendants().OfType<TextBlock>().Count() >= 2),
             "every section header retains its title and short description");
-        window.CaptureRenderedFrame()!.Save(Path.Combine(output, "launch-options-desktop.png"));
+        window.CaptureRenderedFrame()!.Save(Path.Combine(output, "launch-options-desktop.png"), PngBitmapEncoderOptions.Default);
         var flagsExpander = launchView.FindControl<Expander>("FlagsSection")!;
         flagsExpander.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().First().IsChecked = true;
         Pump(model.CurrentFlagsLoad);
@@ -321,7 +322,7 @@ static partial class Program
             "category header expands its flags and keeps the state pending without querying the engine again");
         var scroll = launchView.GetVisualDescendants().OfType<ScrollViewer>().First();
         scroll.ScrollToEnd(); Pump();
-        window.CaptureRenderedFrame()!.Save(Path.Combine(output, "launch-flags-desktop.png"));
+        window.CaptureRenderedFrame()!.Save(Path.Combine(output, "launch-flags-desktop.png"), PngBitmapEncoderOptions.Default);
         Check(launchView.FindControl<StackPanel>("LaunchLayout")!.Bounds.Width <= launchView.Bounds.Width,
             "desktop Launch Options fits its viewport");
         window.Close();
@@ -337,11 +338,11 @@ static partial class Program
         Check(mobile.IsFlagsExpanded && mobile.FlagGroups[0].IsExpanded && !mobile.IsDependenciesExpanded,
             "reopening on phone restores both section and nested category states");
         mobile.IsFlagsExpanded = false; Pump();
-        mobileWindow.CaptureRenderedFrame()!.Save(Path.Combine(output, "launch-options-mobile.png"));
+        mobileWindow.CaptureRenderedFrame()!.Save(Path.Combine(output, "launch-options-mobile.png"), PngBitmapEncoderOptions.Default);
         mobile.IsFlagsExpanded = true; Pump(mobile.CurrentFlagsLoad);
         Check(mobile.FlagGroups[0].IsExpanded && !mobile.FlagGroups[1].IsExpanded, "phone view restores the saved category expansion states");
         var mobileScroll = mobileLaunch.GetVisualDescendants().OfType<ScrollViewer>().First(); mobileScroll.ScrollToEnd(); Pump();
-        mobileWindow.CaptureRenderedFrame()!.Save(Path.Combine(output, "launch-flags-mobile.png"));
+        mobileWindow.CaptureRenderedFrame()!.Save(Path.Combine(output, "launch-flags-mobile.png"), PngBitmapEncoderOptions.Default);
         Check(mobileLaunch.FindControl<StackPanel>("LaunchLayout")!.Bounds.Width <= mobileLaunch.Bounds.Width,
             "phone Launch Options stays within the available width");
         foreach (var group in mobileLaunch.GetVisualDescendants().OfType<Border>().Where(b => b.DataContext is LaunchFlagGroupViewModel))
@@ -352,7 +353,7 @@ static partial class Program
         var editor = new TextEditorView { DataContext = editorModel };
         var editorWindow = new Window { Content = editor, Width = 390, Height = 844 };
         editorWindow.Show(); Pump();
-        editorWindow.CaptureRenderedFrame()!.Save(Path.Combine(output, "text-editor-mobile.png"));
+        editorWindow.CaptureRenderedFrame()!.Save(Path.Combine(output, "text-editor-mobile.png"), PngBitmapEncoderOptions.Default);
         Check(editor.GetVisualDescendants().OfType<TextBox>().Single().Bounds.Width <= 390, "reusable text editor fits the phone viewport");
         editorWindow.Close();
     }

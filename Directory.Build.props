@@ -1,4 +1,8 @@
 <Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Knossos.NET.Android.Shared'">
+    <BaseIntermediateOutputPath>obj/Android/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+
   <PropertyGroup>
     <AppVersion>1.4.0</AppVersion>
     <AndroidVersionCode>5</AndroidVersionCode>

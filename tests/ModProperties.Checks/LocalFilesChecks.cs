@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Media.Imaging;
 using Avalonia.Headless;
 using Avalonia.VisualTree;
 using Knossos.NET;
@@ -80,9 +81,9 @@ static partial class Program
             var page = firstView.GetVisualDescendants().OfType<ModLocalFilesView>().Single();
             var window = (Window)TopLevel.GetTopLevel(firstView)!;
             window.Width = 1600; window.Height = 900; Pump();
-            window.CaptureRenderedFrame()!.Save(Path.Combine(output, "local-files-desktop.png"));
+            window.CaptureRenderedFrame()!.Save(Path.Combine(output, "local-files-desktop.png"), PngBitmapEncoderOptions.Default);
             window.Width = 390; window.Height = 844; Pump();
-            window.CaptureRenderedFrame()!.Save(Path.Combine(output, "local-files-phone.png"));
+            window.CaptureRenderedFrame()!.Save(Path.Combine(output, "local-files-phone.png"), PngBitmapEncoderOptions.Default);
             Check(page.FindControl<StackPanel>("PageLayout")!.Bounds.Width <= page.Bounds.Width, "Local Files fits a narrow phone viewport");
 
             Task ChangeCompression(ModPropertiesViewModel model, CompressionScope scope)
@@ -160,8 +161,10 @@ static partial class Program
             try
             {
                 clientFactory.SetValue(null, new LocalRepairClientFactory(payload));
-                var repair = tasks.VerifyModAsync(Copy(active));
+                string? repairError = null;
+                var repair = tasks.VerifyModAsync(Copy(active), message => repairError = message);
                 Pump(repair);
+                if (repairError != null) throw new InvalidOperationException(repairError);
                 Check(repair.Result && active.modSettings.isCompressed && File.Exists(loose) && !File.Exists(data) &&
                     File.ReadAllBytes(previous).SequenceEqual(bytes), "automatic repair replaces the corrupt file and keeps the version compressed");
                 Check(!Directory.GetDirectories(active.fullPath, ".repair-*").Any(), "repair cleans its staging directory");

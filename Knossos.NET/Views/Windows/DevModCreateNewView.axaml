@@ -1,4 +1,5 @@
-<KnossosWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+<views:KnossosWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:views="using:Knossos.NET.Views"
                xmlns:vm="using:Knossos.NET.ViewModels"
                x:Class="Knossos.NET.Views.DevModCreateNewView" x:DataType="vm:DevModCreateNewViewModel"
                x:Name="CreateModView" Classes="Futuristic EditorWorkspace" Title="Create New Mod" Icon="/Assets/knossos-icon.ico"
@@ -9,7 +10,7 @@
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <Grid ColumnDefinitions="80,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="10" Margin="0,0,6,0">
             <TextBlock Text="Name" VerticalAlignment="Center"/>
-            <TextBox Grid.Column="1" Classes="editorField" Text="{Binding ModName}" Watermark="Project name" AutomationProperties.Name="Project name"/>
+            <TextBox Grid.Column="1" Classes="editorField" Text="{Binding ModName}" PlaceholderText="Project name" AutomationProperties.Name="Project name"/>
             <TextBlock Grid.Row="1" Text="ID" Margin="0,8,0,0"/>
             <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
               <TextBox Classes="editorField" Text="{Binding ModId}" AutomationProperties.Name="Mod ID"/>
@@ -37,4 +38,4 @@
       </Grid>
     </Grid>
   </Grid>
-</KnossosWindow>
+</views:KnossosWindow>

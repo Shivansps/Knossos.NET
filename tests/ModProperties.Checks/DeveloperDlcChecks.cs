@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Media.Imaging;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -111,7 +112,7 @@ static partial class Program
             host.InvalidateVisual();
             Pump();
             using var preview = host.CaptureRenderedFrame();
-            preview?.Save(Path.Combine(output, "developer-dlc-packages.png"));
+            preview?.Save(Path.Combine(output, "developer-dlc-packages.png"), PngBitmapEncoderOptions.Default);
 
             editor.GetVisualDescendants().OfType<TabControl>().Single().SelectedIndex = 1;
             Pump();
@@ -141,7 +142,7 @@ static partial class Program
             host.InvalidateVisual();
             Pump();
             using var detailsPreview = host.CaptureRenderedFrame();
-            detailsPreview?.Save(Path.Combine(output, "developer-dlc-details.png"));
+            detailsPreview?.Save(Path.Combine(output, "developer-dlc-details.png"), PngBitmapEncoderOptions.Default);
 
             var resolveBuild = helper.GetMethod("ResolveTestBuild", internals)!;
             Check(((FsoBuild)resolveBuild.Invoke(null, new[] { dlc, target })!).directExec == target.modSettings.customBuildExec,

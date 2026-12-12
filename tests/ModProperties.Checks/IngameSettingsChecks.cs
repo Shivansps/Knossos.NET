@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Media.Imaging;
 using Avalonia.Headless;
 using Avalonia.VisualTree;
 using Knossos.NET.Classes.Mods;
@@ -159,7 +160,7 @@ static partial class Program
         sensitivity.Number = 1;
         Check(!File.Exists(settings), "editing alone creates no INI");
         var preview = window.CaptureRenderedFrame();
-        preview?.Save(Path.Combine(output, "ingame-settings.png"));
+        preview?.Save(Path.Combine(output, "ingame-settings.png"), PngBitmapEncoderOptions.Default);
         preview?.Dispose();
         window.Width = 920;
         Pump();
@@ -171,7 +172,7 @@ static partial class Program
             cells[0].Bounds.Left == cells[1].Bounds.Left && cells[1].Bounds.Top >= cells[0].Bounds.Bottom,
             "on a phone the options stay in one column and the restore button moves below the input");
         var compactPreview = window.CaptureRenderedFrame();
-        compactPreview?.Save(Path.Combine(output, "ingame-settings-compact.png"));
+        compactPreview?.Save(Path.Combine(output, "ingame-settings-compact.png"), PngBitmapEncoderOptions.Default);
         compactPreview?.Dispose();
         locked.Number = 9;
 

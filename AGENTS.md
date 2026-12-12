@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Knossos.NET is a C# and Avalonia launcher for FreeSpace Open. The shared project is `Knossos.NET/`. Desktop targets .NET 6 and Android targets .NET 10 through the Android workload.
+Knossos.NET is a C# and Avalonia 12 launcher for FreeSpace Open. The source in `Knossos.NET/` is compiled by the Desktop and Android shared projects through `Knossos.NET.Shared.props`. Desktop and Android target .NET 10. Android builds require the Android workload.
 
 ## Project structure
 
@@ -21,11 +21,11 @@ Knossos.NET is a C# and Avalonia launcher for FreeSpace Open. The shared project
 Run these commands from the repository root. See the [README](README.md#build-from-source) for SDK and Android workload setup.
 
 ```sh
-dotnet build Knossos.NET.Desktop/Knossos.NET.Desktop.csproj -p:BuildAndroid=false
-dotnet run --project tests/ModProperties.Checks/ModProperties.Checks.csproj -p:BuildAndroid=false
-dotnet build Knossos.NET.Android/Knossos.NET.Android.csproj -c Release -p:BuildAndroid=true
+dotnet build Knossos.NET.Desktop.slnf
+dotnet run --project tests/ModProperties.Checks/ModProperties.Checks.csproj
+dotnet build Knossos.NET.Android/Knossos.NET.Android.csproj -c Release
 ```
 
-- Keep builds free of new warnings. Desktop currently emits the .NET 6 end-of-support warning. Investigate new diagnostics at the source, including the Java input or binding metadata for generated Android code.
+- Keep builds free of new warnings. Investigate new diagnostics at the source, including the Java input or binding metadata for generated Android code.
 - Run the [headless regression suite](tests/ModProperties.Checks/README.md) for changes to mod workflows. The library and move checks run separately. Append `-- --libraries` to the test command for those changes. Build Android for changes to platform code, native dependencies, or shared UI. For changes to rendering or native packages, also install and launch the APK on an emulator or test device.
 - Ask the maintainer when a change could alter an ambiguous user-facing workflow or the interpretation of stored data.

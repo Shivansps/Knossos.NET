@@ -1,0 +1,11 @@
+{
+  "solution": {
+    "path": "Knossos.NET.slnx",
+    "projects": [
+      "Knossos.NET.Desktop\\Knossos.NET.Desktop.csproj",
+      "Knossos.NET\\Knossos.NET.csproj",
+      "VP.NET\\VP.NET.csproj",
+      "IonKiwi.lz4\\IonKiwi.lz4.csproj"
+    ]
+  }
+}

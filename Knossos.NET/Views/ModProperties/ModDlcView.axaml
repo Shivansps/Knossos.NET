@@ -43,7 +43,7 @@
                    IsVisible="{Binding NeedsBaseInstall}" TextWrapping="Wrap"/>
       </StackPanel>
       <StackPanel Spacing="6">
-        <TextBox x:Name="DlcSearch" Text="{Binding Search, Mode=TwoWay}" Watermark="Search DLC by name or tag"
+        <TextBox x:Name="DlcSearch" Text="{Binding Search, Mode=TwoWay}" PlaceholderText="Search DLC by name or tag"
                  AutomationProperties.Name="Search DLC by name or tag" HorizontalAlignment="Stretch"/>
         <ItemsControl ItemsSource="{Binding Filters}">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>

@@ -8,7 +8,7 @@
           <Flyout>
             <StackPanel Classes="Futuristic" Spacing="8" Width="260">
               <TextBlock Text="{Binding CurrentVersion, StringFormat='Copy version {0}'}" Classes="heading"/>
-              <TextBox Classes="editorField" Watermark="New version" Text="{Binding NewVersion}" AutomationProperties.Name="New version"/>
+              <TextBox Classes="editorField" PlaceholderText="New version" Text="{Binding NewVersion}" AutomationProperties.Name="New version"/>
               <Button Classes="accent" Command="{Binding CreateNewVersion}" CommandParameter="{Binding #CreateVersion}" Content="Create version"/>
             </StackPanel>
           </Flyout>

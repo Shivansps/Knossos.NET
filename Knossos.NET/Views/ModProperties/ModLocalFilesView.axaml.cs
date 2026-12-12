@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Threading;
 using System.Linq;
 
 namespace Knossos.NET.Views
@@ -11,7 +12,8 @@ namespace Knossos.NET.Views
             InitializeComponent();
             OpenModButton.PropertyChanged += (_, e) =>
             {
-                if (e.Property == IsVisibleProperty) UpdateResponsiveLayout();
+                // The binding can change visibility while Avalonia is propagating DataContext.
+                if (e.Property == IsVisibleProperty) Dispatcher.UIThread.Post(UpdateResponsiveLayout);
             };
             SizeChanged += (_, _) => UpdateResponsiveLayout();
             UpdateResponsiveLayout();

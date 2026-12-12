@@ -15,7 +15,6 @@
 	<GenerateApplicationManifest>true</GenerateApplicationManifest>
 	<AndroidUseAapt2>true</AndroidUseAapt2>
 	<RunAOTCompilation>false</RunAOTCompilation>
-	<_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --link-attributes "$(MSBuildProjectDirectory)\trimming\AvaloniaLinkAttributes.xml"</_ExtraTrimmerArgs>
   </PropertyGroup>
 
   <ItemGroup>
@@ -34,12 +33,11 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia.Android" />
-    <PackageReference Include="SkiaSharp" />
     <PackageReference Include="Xamarin.AndroidX.Core.SplashScreen" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Knossos.NET\Knossos.NET.csproj" />
+    <ProjectReference Include="..\Knossos.NET\Knossos.NET.Android.Shared.csproj" />
   </ItemGroup>
 
   <Import Project="natives/VulkanDrivers.targets" />

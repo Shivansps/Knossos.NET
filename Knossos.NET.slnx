@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+  </Folder>
+  <Project Path="Knossos.NET.Desktop/Knossos.NET.Desktop.csproj" Id="abc31e74-02ff-46eb-b3b2-4e6ae43b456c" DefaultStartup="true" />
+  <Project Path="Knossos.NET.Android/Knossos.NET.Android.csproj" Id="7ad1dac8-7fbe-49d5-8614-7321233db82e">
+    <Deploy />
+  </Project>
+  <Project Path="Knossos.NET/Knossos.NET.Android.Shared.csproj" />
+  <Project Path="Knossos.NET/Knossos.NET.csproj" Id="ebfa8512-1ea5-4d8c-b4ac-ab5b48a6d568" />
+  <Project Path="VP.NET/VP.NET.csproj" Id="88e6428f-7eac-405a-9248-704261691311" />
+  <Project Path="IonKiwi.lz4/IonKiwi.lz4.csproj" Id="89d3986d-beb1-4a6e-860c-f8171f0b51b1" />
+</Solution>

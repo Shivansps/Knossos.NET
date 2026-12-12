@@ -3,7 +3,7 @@
   <id>$_ID</id>
 
   <name>$_NAME</name>
-  <summary>A multi platform launcher for FreeSpace Open using .NET 6.0 and AvaloniaUI</summary>
+  <summary>A cross-platform launcher for FreeSpace Open using .NET 10 and Avalonia 12</summary>
 
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0</project_license>
