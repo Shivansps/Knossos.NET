@@ -9,6 +9,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Knossos.NET.Classes.Mods;
 using Knossos.NET.Classes.Settings;
 using Knossos.NET.Views;
+using Knossos.NET.Views.Screenshots;
+using Knossos.NET.ViewModels.Screenshots;
 using Knossos.NET.ViewModels.Templates.Content;
 using Knossos.NET.ViewModels.Templates.NebulaAccount;
 using Knossos.NET.ViewModels.Templates.Tasks;
@@ -659,20 +661,24 @@ namespace Knossos.NET.ViewModels
             DebugView?.WriteToUIConsole(message);
         }
 
-        /// <summary>
-        /// Open screenshot folder button command
-        /// </summary>
-        internal void OpenScreenshotsFolder()
+        internal async void OpenScreenshots()
         {
             try
             {
-                var path = Path.Combine(KnUtils.GetFSODataFolderPath(), "screenshots");
-                Directory.CreateDirectory(path);
-                KnUtils.OpenFolder(path);
+                var view = new ScreenshotManagerView
+                {
+                    DataContext = new ScreenshotManagerViewModel(
+                        Path.Combine(KnUtils.GetFSODataFolderPath(), "screenshots"))
+                };
+                if (KnUtils.GetActiveWindow() is { } owner)
+                    await view.ShowDialog<object>(owner);
+                else
+                    await view.ShowDialog();
             }
             catch (Exception ex)
             {
-                Log.Add(Log.LogSeverity.Error, "MainWindowViewModel.OpenScreenshotsFolder", ex);
+                Log.Add(Log.LogSeverity.Error, "MainViewModel.OpenScreenshots", ex);
+                MessageBox.Notify(KnUtils.GetActiveWindow(), "Couldn't open the screenshot manager.", "Screenshots");
             }
         }
 

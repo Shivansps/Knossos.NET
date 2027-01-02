@@ -45,3 +45,32 @@ dotnet build Knossos.NET.Android/Knossos.NET.Android.csproj -c Release
 - Register new tests in a suite that runs on pull requests. If the tests need a separate command, add it to the [PR regression workflow](.github/workflows/headless_regression_checks.yml) in the same change.
 - Run the [headless regression suite](tests/ModProperties.Checks/README.md) for changes to mod workflows. The library and move checks run separately. Append `-- --libraries` to the test command for those changes. Build Android for changes to platform code, native dependencies, or shared UI. For changes to rendering or native packages, also install and launch the APK on an emulator or test device.
 - Ask the maintainer when a change could alter an ambiguous user-facing workflow or the interpretation of stored data.
+
+### Android emulator storage
+
+If `adb install` reports `INSTALL_FAILED_INSUFFICIENT_STORAGE` or `Requested internal only, but not enough space`, check the emulator's `/data` partition with `adb -s <serial> shell df -h /data`. Android reserves some free space, so it can reject an APK even when `/data` has room for it. This happened on `Medium_Phone_2` with 372 MiB available.
+
+When `/data` has room for the installed app and the target is a disposable test emulator, retry once with a temporary 2% reserve. Restore the original setting even if installation fails. Use a fresh or larger test AVD if `/data` lacks the actual space needed. This procedure applies only to disposable emulators.
+
+Run this from the repo root in PowerShell 7. Use `adb devices -l` to verify the serial of the test emulator before setting `$serial`.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+$adb = Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
+$serial = 'emulator-5554'
+$apk = (Resolve-Path 'Knossos.NET.Android/bin/Release/net10.0-android/com.knossosnet.knossosnet-Signed.apk').Path
+
+& $adb -s $serial shell df -h /data
+$previousThreshold = (& $adb -s $serial shell settings get global sys_storage_threshold_percentage).Trim()
+try {
+    & $adb -s $serial shell settings put global sys_storage_threshold_percentage 2
+    & $adb -s $serial install -r $apk
+} finally {
+    if ($previousThreshold -eq 'null') {
+        & $adb -s $serial shell settings delete global sys_storage_threshold_percentage
+    } else {
+        & $adb -s $serial shell settings put global sys_storage_threshold_percentage $previousThreshold
+    }
+}
+```

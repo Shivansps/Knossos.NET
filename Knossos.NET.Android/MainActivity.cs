@@ -218,14 +218,14 @@ public class MainActivity : AvaloniaMainActivity
         });
     }
 
-    private static async Task OpenFileExternalApp(string fullPath, string mimetype)
+    private static async Task OpenFileExternalApp(string fullPath, string mimetype, bool useShareSheet)
     {
-        if (!System.IO.File.Exists(fullPath) || Instance == null)
-            return;
-
         try
         {
-            var cacheDir = Instance.CacheDir?.AbsolutePath;
+            if (Instance is not { } activity)
+                throw new InvalidOperationException("The launcher activity is unavailable.");
+
+            var cacheDir = activity.CacheDir?.AbsolutePath;
             if (string.IsNullOrEmpty(cacheDir))
                 throw new InvalidOperationException("Unable to resolve the Android cache directory.");
 
@@ -243,22 +243,29 @@ public class MainActivity : AvaloniaMainActivity
 
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
-                if (Instance == null)
-                    return;
-
-                var javaFile = new Java.IO.File(cachedFilePath);
-                string authority = $"{Instance.PackageName}.fileprovider";
-                var uri = FileProvider.GetUriForFile(Instance, authority, javaFile);
-
-                var intent = new Intent(Intent.ActionView);
-                intent.SetDataAndType(uri, mimetype);
+                var current = Instance ?? throw new InvalidOperationException("The launcher activity is unavailable.");
+                using var javaFile = new Java.IO.File(cachedFilePath);
+                var authority = $"{current.PackageName}.fileprovider";
+                using var uri = FileProvider.GetUriForFile(current, authority, javaFile);
+                using var intent = new Intent(useShareSheet ? Intent.ActionSend : Intent.ActionView);
+                if (useShareSheet)
+                {
+                    intent.SetType(mimetype);
+                    intent.PutExtra(Intent.ExtraStream, uri);
+                    intent.ClipData = ClipData.NewRawUri(fileName, uri);
+                }
+                else
+                {
+                    intent.SetDataAndType(uri, mimetype);
+                }
                 intent.AddFlags(ActivityFlags.GrantReadUriPermission);
                 intent.AddFlags(ActivityFlags.NewTask);
 
-                Instance.StartActivity(Intent.CreateChooser(intent, "Open file with..."));
+                using var chooser = Intent.CreateChooser(intent, useShareSheet ? null : "Open file with...");
+                current.StartActivity(chooser);
             });
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!useShareSheet)
         {
             Log.Add(Log.LogSeverity.Error, "MainActivity.OpenFileExternalApp", ex);
         }

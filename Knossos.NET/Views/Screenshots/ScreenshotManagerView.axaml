@@ -1,0 +1,57 @@
+<views:KnossosWindow xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="using:Knossos.NET.Views"
+    xmlns:local="using:Knossos.NET.Views.Screenshots"
+    xmlns:vm="using:Knossos.NET.ViewModels.Screenshots"
+    xmlns:files="using:Knossos.NET.Classes.Screenshots"
+    x:Class="Knossos.NET.Views.Screenshots.ScreenshotManagerView" x:DataType="vm:ScreenshotManagerViewModel"
+    Title="Screenshots" Classes="Futuristic" Background="{DynamicResource FuturisticBackdrop}"
+    WindowWidth="940" WindowHeight="680" MinHeight="300" KeyDown="OnKeyDown">
+  <Grid Margin="12" RowDefinitions="*,Auto,Auto" RowSpacing="8">
+    <Border Classes="surface" ClipToBounds="True">
+      <Grid>
+        <local:ScreenshotImage x:Name="Preview" Screenshot="{Binding SelectedScreenshot}" Stretch="Uniform"/>
+        <TextBlock Classes="muted" Text="{Binding #Preview.Status}" IsVisible="{Binding HasSelection}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="12"/>
+        <TextBlock Classes="muted" Text="{Binding GalleryStatus}" IsVisible="{Binding !HasScreenshots}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="12"/>
+      </Grid>
+    </Border>
+    <ListBox x:Name="Thumbnails" Grid.Row="1" ItemsSource="{Binding Screenshots}"
+             SelectedItem="{Binding SelectedScreenshot, Mode=TwoWay}" IsVisible="{Binding HasScreenshots}"
+             AutomationProperties.Name="Screenshot thumbnails, newest first" Background="Transparent" BorderThickness="0" Padding="0"
+             ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+             ScrollViewer.AllowAutoHide="False">
+      <ListBox.ItemsPanel>
+        <ItemsPanelTemplate><VirtualizingStackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+      </ListBox.ItemsPanel>
+      <ListBox.Styles>
+        <Style Selector="ListBoxItem">
+          <Setter Property="Padding" Value="4"/>
+          <Setter Property="Margin" Value="0,0,4,0"/>
+        </Style>
+      </ListBox.Styles>
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="files:ScreenshotFile">
+          <Border Classes="surface" Width="104" Height="60" ClipToBounds="True" ToolTip.Tip="{Binding Name}">
+            <local:ScreenshotImage Screenshot="{Binding}" DecodeWidth="208" Stretch="UniformToFill"
+                                   AutomationProperties.Name="{Binding Name}"/>
+          </Border>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+      <StackPanel VerticalAlignment="Center" IsVisible="{Binding HasSelection}">
+        <TextBlock Text="{Binding SelectedScreenshot.Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
+                   ToolTip.Tip="{Binding SelectedScreenshot.Name}"/>
+        <TextBlock Classes="muted" Text="{Binding SelectedScreenshot.ModifiedLocal, StringFormat='{}{0:g}'}"
+                   TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button Content="Open folder" IsVisible="{Binding CanOpenFolder}" Click="OnOpenFolder"/>
+        <Button Classes="accent" Content="{Binding ExternalAction}" IsVisible="{Binding CanOpenExternal}"
+                IsEnabled="{Binding HasSelection}" Click="OnOpenExternal"/>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</views:KnossosWindow>

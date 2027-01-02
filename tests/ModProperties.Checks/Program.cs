@@ -905,6 +905,7 @@ static partial class Program
         else
         {
             CustomTcChecks(output);
+            ScreenshotManagerChecks(output);
             LocalFilesChecks(output);
             PlannerChecks();
             EnginePackageChecks();

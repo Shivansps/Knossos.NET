@@ -47,7 +47,7 @@
               <PathIcon Height="15" Data="{StaticResource FuturisticMenuIcon}" />
 							</Button>
 							<StackPanel Orientation="Horizontal" Spacing="4" Grid.Column="1" IsVisible="{Binding IsMenuOpen}">
-								<Button Width="44" Height="44" Padding="0" HorizontalAlignment="Right" Command="{Binding OpenScreenshotsFolder}" AutomationProperties.Name="Open screenshots folder" ToolTip.Tip="Open screenshots folder">
+								<Button Width="44" Height="44" Padding="0" HorizontalAlignment="Right" Command="{Binding OpenScreenshots}" AutomationProperties.Name="Screenshots" ToolTip.Tip="Screenshots">
 									<Image Height="24" Width="24" Source="/Assets/general/screenshot.png"></Image>
 								</Button>
 								<Button Width="44" Height="44" Padding="0" HorizontalAlignment="Right" Command="{Binding OpenFS2Log}" AutomationProperties.Name="Open FSO debug log file" ToolTip.Tip="Open FSO debug log file">

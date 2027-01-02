@@ -27,7 +27,7 @@ public static class AndroidHelper
     private static volatile bool launcherVisible;
 
     public static Func<string, Task>? ShareTextAsyncFunc { get; set; }
-    public static Func<string, string, Task>? ShareFileAsyncFunc { get; set; }
+    public static Func<string, string, bool, Task>? ShareFileAsyncFunc { get; set; }
     public static Func<string, Task>? OpenUrlAsyncFunc { get; set; }
     public static Func<string, Task>? InstallApkAsyncFunc { get; set; }
     public static Action<bool>? UpdateTaskActivity { get; set; }
@@ -65,11 +65,11 @@ public static class AndroidHelper
     /// <param name="path"></param>
     /// <param name="mimeType"></param>
     /// <returns>task</returns>
-    public static Task ShareFileAsync(string path, string mimeType = "text/plain")
+    public static Task ShareFileAsync(string path, string mimeType = "text/plain", bool useShareSheet = false)
     {
         if (path.Length == 0 || ShareFileAsyncFunc == null)
             return Task.CompletedTask;
-        return ShareFileAsyncFunc.Invoke(path, mimeType);
+        return ShareFileAsyncFunc.Invoke(path, mimeType, useShareSheet);
     }
 
     /// <summary>
